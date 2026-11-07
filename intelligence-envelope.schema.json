@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ikosa.example/schemas/intelligence-envelope.schema.json",
+  "title": "IKOSA Shared Intelligence Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["record_id", "capability", "record_type", "geography", "temporal", "provenance", "validation", "classification", "payload"],
+  "properties": {
+    "record_id": {"type": "string", "minLength": 1},
+    "capability": {"type": "string", "minLength": 1},
+    "record_type": {"type": "string", "minLength": 1},
+    "geography": {
+      "type": "object",
+      "required": ["geography_id", "level", "scheme"],
+      "properties": {
+        "geography_id": {"type": "string"},
+        "level": {"type": "string"},
+        "scheme": {"type": "string"},
+        "geometry_ref": {"type": ["string", "null"]},
+        "sensitivity": {"enum": ["public", "generalised", "restricted", "sensitive"]}
+      },
+      "additionalProperties": false
+    },
+    "temporal": {
+      "type": "object",
+      "required": ["observed_at"],
+      "properties": {"observed_at": {"type": ["string", "null"], "format": "date-time"}, "period_start": {"type": ["string", "null"]}, "period_end": {"type": ["string", "null"]}, "timezone": {"type": ["string", "null"]}},
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["source_id", "method"],
+      "properties": {"source_id": {"type": "string"}, "source_version": {"type": ["string", "null"]}, "method": {"type": "string"}, "licence": {"type": ["string", "null"]}, "retrieved_at": {"type": ["string", "null"], "format": "date-time"}},
+      "additionalProperties": false
+    },
+    "validation": {"type": "object", "required": ["status"], "properties": {"status": {"enum": ["unvalidated", "pending", "validated", "rejected", "insufficient_data"]}, "validator": {"type": ["string", "null"]}, "method": {"type": ["string", "null"]}, "limitations": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": false},
+    "classification": {"enum": ["public", "internal", "confidential", "sensitive", "illustrative_fixture"]},
+    "payload": {"type": "object"}
+  }
+}

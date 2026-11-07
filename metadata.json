@@ -1,0 +1,6 @@
+{
+  "name": "IKOSA — Global Data Intelligence",
+  "description": "Global data intelligence infrastructure for IKOSA: multi-pillar ingestion, international source registry, SI unit standardisation, data quality validation, and lineage provenance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

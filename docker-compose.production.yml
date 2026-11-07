@@ -1,0 +1,75 @@
+# Production topology template. Supply secrets through a secrets manager or deployment environment.
+# This is infrastructure-as-code scaffolding, not a deployed/validated environment.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ikosa
+      POSTGRES_USER: ikosa_admin
+      POSTGRES_PASSWORD: ${IKOSA_POSTGRES_PASSWORD:?Set IKOSA_POSTGRES_PASSWORD}
+      IKOSA_APP_DB_PASSWORD: ${IKOSA_APP_DB_PASSWORD:?Set IKOSA_APP_DB_PASSWORD}
+    volumes:
+      - ikosa_pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ikosa -d ikosa"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks: [ikosa_private]
+  app:
+    build: .
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      IKOSA_PYTHON_API_URL: http://ai-gateway:8000
+    depends_on:
+      - ai-gateway
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+    networks: [ikosa_private, ikosa_edge]
+  migrate:
+    build: ./services/ai_gateway
+    command: ["python", "-m", "app.migrate"]
+    environment:
+      IKOSA_MIGRATION_DATABASE_URL: postgresql://ikosa_admin:${IKOSA_POSTGRES_PASSWORD}@postgres:5432/ikosa
+      IKOSA_RUNTIME_DB_ROLE: ikosa_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [ikosa_private]
+    restart: "no"
+  ai-gateway:
+    build: ./services/ai_gateway
+    environment:
+      IKOSA_DATABASE_URL: postgresql://ikosa_app:${IKOSA_APP_DB_PASSWORD}@postgres:5432/ikosa
+      IKOSA_AUTH_MODE: oidc
+      IKOSA_OIDC_ISSUER: ${IKOSA_OIDC_ISSUER:?Set OIDC issuer}
+      IKOSA_OIDC_AUDIENCE: ${IKOSA_OIDC_AUDIENCE:?Set OIDC audience}
+      IKOSA_OIDC_JWKS_URL: ${IKOSA_OIDC_JWKS_URL:?Set OIDC JWKS URL}
+      IKOSA_LLM_BASE_URL: ${IKOSA_LLM_BASE_URL:-}
+      IKOSA_LLM_MODEL: ${IKOSA_LLM_MODEL:-}
+      IKOSA_LLM_API_KEY: ${IKOSA_LLM_API_KEY:-}
+      IKOSA_DATA_SOURCE_ALLOWED_HOSTS: ${IKOSA_DATA_SOURCE_ALLOWED_HOSTS:-}
+      IKOSA_ALLOWED_ORIGINS: ${IKOSA_ALLOWED_ORIGINS:?Set allowed origins}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    expose: ["8000"]
+    restart: unless-stopped
+    networks: [ikosa_private, ikosa_edge]
+volumes:
+  ikosa_pg_data:
+networks:
+  # Database-only network: no outbound route. postgres and migrate live here alone.
+  ikosa_private:
+    internal: true
+  # Outbound-capable network. Needed because an `internal: true` network blocks published ports and
+  # all egress, which would stop the app being reachable and ai-gateway reaching the identity
+  # provider's JWKS endpoint and approved data sources. Restrict egress at the host/firewall level
+  # (allow only the IdP, LLM and IKOSA_DATA_SOURCE_ALLOWED_HOSTS).
+  ikosa_edge: {}

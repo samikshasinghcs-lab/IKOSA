@@ -1,0 +1,14 @@
+# Local development convenience only. SQLite + single instance is NOT a production deployment.
+services:
+  ikosa-ai:
+    build:
+      context: ./services/ai_gateway
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ikosa-dev-data:/var/lib/ikosa
+    restart: unless-stopped
+volumes:
+  ikosa-dev-data:

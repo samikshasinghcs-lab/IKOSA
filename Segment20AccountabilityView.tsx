@@ -33,7 +33,7 @@ import {
   BENCHMARK_FINANCIAL_CHAINS,
   BENCHMARK_FIVE_DIMENSIONAL_IMPACTS,
   BENCHMARK_FAILED_INTERVENTIONS
-} from '../data/batch4Data';
+} from './batch4Data';
 
 type SubTab = 'community' | 'financial' | 'impact_framework' | 'failures';
 

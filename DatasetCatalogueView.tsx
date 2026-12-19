@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { Dataset, IkosaPillar, StandardisedObservation } from '../types/intelligence';
+import { Dataset, IkosaPillar, StandardisedObservation } from './intelligence';
 import { Search, Filter, ShieldCheck, ArrowUpRight, Database, Globe, Calendar, Hash } from 'lucide-react';
 
 interface DatasetCatalogueViewProps {

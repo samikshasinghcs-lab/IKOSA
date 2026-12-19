@@ -27,7 +27,7 @@ import {
 import {
   BENCHMARK_INTERVENTIONS,
   BENCHMARK_MULTI_OBJECTIVE_PARETO
-} from '../data/batch4Data';
+} from './batch4Data';
 import { InterventionDefinition } from '../types/batch4';
 
 export const Segment17InterventionView: React.FC = () => {

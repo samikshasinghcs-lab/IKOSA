@@ -5,8 +5,8 @@
  */
 
 import React, { useState } from 'react';
-import { IngestionJob, StandardisedObservation, IkosaPillar } from '../types/intelligence';
-import { executeIngestionPipeline, parseCsvPayload, IngestionInputRecord } from '../services/ingestionEngine';
+import { IngestionJob, StandardisedObservation, IkosaPillar } from './intelligence';
+import { executeIngestionPipeline, parseCsvPayload, IngestionInputRecord } from './ingestionEngine';
 import { Play, RefreshCw, AlertCircle, CheckCircle2, FileText, ChevronRight, Hash, ArrowDown } from 'lucide-react';
 
 interface IngestionConsoleViewProps {

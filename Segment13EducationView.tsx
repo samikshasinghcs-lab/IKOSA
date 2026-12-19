@@ -33,7 +33,7 @@ import {
   BENCHMARK_ACCESSIBLE_LEARNING_PATHS,
   BENCHMARK_VERIFIED_CREDENTIALS,
   BENCHMARK_EDUCATION_TO_EMPLOYMENT
-} from '../data/batch3Data';
+} from './batch3Data';
 
 type SubTab =
   | 'access'

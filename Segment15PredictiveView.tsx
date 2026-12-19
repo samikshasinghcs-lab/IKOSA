@@ -31,7 +31,7 @@ import {
   BENCHMARK_PREDICTIVE_MODELS,
   BENCHMARK_HISTORICAL_TIME_SERIES
 } from './batch3Data';
-import { ForecastResult } from '../types/batch3';
+import { ForecastResult } from './batch3';
 
 type DatasetOption = 'drought_spei_series' | 'ewaste_quarterly_series' | 'insufficient_sample_series';
 

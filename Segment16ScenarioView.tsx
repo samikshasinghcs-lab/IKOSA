@@ -26,7 +26,7 @@ import {
   Maximize2
 } from 'lucide-react';
 import { BENCHMARK_SCENARIOS } from './batch4Data';
-import { ScenarioCategory, ScenarioParameterDefinition, ScenarioSimulationResult } from '../types/batch4';
+import { ScenarioCategory, ScenarioParameterDefinition, ScenarioSimulationResult } from './batch4';
 
 export const Segment16ScenarioView: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -37,7 +37,7 @@ export const Segment16ScenarioView: React.FC = () => {
   const activeScenario =
     BENCHMARK_SCENARIOS.find((s) => s.scenarioId === activeScenarioId) || BENCHMARK_SCENARIOS[0];
   // Catalogue entries are illustrative fixtures. No executable, validated scenario model is wired yet.
-  const simulationResult: ScenarioSimulationResult | null = null;
+  const simulationResult = null as ScenarioSimulationResult | null;
 
   const filteredScenarios =
     selectedCategory === 'all'

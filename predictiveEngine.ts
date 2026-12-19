@@ -18,7 +18,7 @@ import {
   ForecastResult,
   ForecastDataPoint,
   ModelEvaluationMetrics
-} from '../types/batch3';
+} from './batch3';
 import { BENCHMARK_PREDICTIVE_MODELS, BENCHMARK_HISTORICAL_TIME_SERIES } from './batch3Data';
 import { generateLineageHash } from './provenanceEngine';
 

@@ -1,352 +1,361 @@
 /**
- * IKOSA — Global Data Intelligence Overview (Segment 01)
- * High-density executive console summarizing all 9 IKOSA intelligence pillars,
- * registered global sources, SI standardisation coverage, and real-time ingestion health.
+ * IKOSA — World Studio Overview
+ *
+ * Full-viewport "World's Creative Studio"-inspired 3D ocean hero with rising
+ * glass bubbles and swirling teal plume, paired with a compact 5-category
+ * tabbed explorer so every one of the 20 modules is 1 click away with zero
+ * endless scrolling.
  */
 
-import React from 'react';
-import { DataSource, Dataset, IngestionJob, IkosaPillar } from './intelligence';
+import React, { useState } from 'react';
 import {
+  ArrowRight,
   Droplet,
+  Trees,
+  CloudSun,
+  Bird,
+  Sprout,
   Wheat,
   Zap,
   HeartPulse,
-  CloudSun,
-  Trees,
   RefreshCw,
   Briefcase,
   GraduationCap,
-  ArrowRight,
+  Globe2,
+  Network,
+  TrendingUp,
+  Compass,
+  Sliders,
   Database,
-  CheckCircle,
-  Activity,
-  Layers,
-  ArrowUpRight
+  ShieldCheck,
+  Lock,
+  Scale
 } from 'lucide-react';
+import { DataSource, Dataset, IngestionJob } from './intelligence';
+import {
+  CATEGORIES,
+  CategoryId,
+  ElementSceneId,
+  NavigationTab,
+  OVERVIEW_SCENE
+} from './navigationCatalog';
+import { ElementScene3D } from './ElementScene3D';
 
 interface OverviewViewProps {
   sources: DataSource[];
   datasets: Dataset[];
   recentJobs: IngestionJob[];
-  onNavigateTab: (tab: any) => void;
+  activeExplorerCategory: CategoryId;
+  onChangeExplorerCategory: (cat: CategoryId) => void;
+  onNavigateTab: (tab: NavigationTab) => void;
   onSelectDataset: (dataset: Dataset) => void;
   onOpenTestIngestion: () => void;
 }
 
-const PILLAR_CONFIG: Record<
-  IkosaPillar,
-  { label: string; icon: React.FC<{ className?: string }>; desc: string; siSample: string }
-> = {
-  water: {
-    label: 'Water Intelligence',
-    icon: Droplet,
-    desc: 'Aquifer storage, river basin discharge, and drinking water safety across international hydrographic systems.',
-    siSample: 'm³, m³/s, µg/L'
-  },
-  food: {
-    label: 'Food Intelligence',
-    icon: Wheat,
-    desc: 'Agro-ecological crop yield resilience, caloric adequacy, and sustainable soil nutrient balances.',
-    siSample: 'kg/ha, metric tonnes'
-  },
-  energy: {
-    label: 'Energy Intelligence',
-    icon: Zap,
-    desc: 'Power grid renewable generation shares, transmission losses, and direct carbon emissions intensity.',
-    siSample: 'g CO₂e/kWh, MWh, MJ'
-  },
-  health: {
-    label: 'Health Intelligence',
-    icon: HeartPulse,
-    desc: 'Epidemiological surveillance, environmental disease burden, and healthcare facility access indices.',
-    siSample: 'DALYs/100k, density/10k'
-  },
-  climate: {
-    label: 'Climate Intelligence',
-    icon: CloudSun,
-    desc: 'Atmospheric greenhouse gas concentrations, ocean heat content, and surface temperature anomalies.',
-    siSample: '°C anomaly, ppm CO₂'
-  },
-  habitat: {
-    label: 'Habitat Intelligence',
-    icon: Trees,
-    desc: 'Intact forest landscapes, terrestrial biomes, protected area coverage, and biodiversity occurrences.',
-    siSample: '% intact cover, km²'
-  },
-  circular: {
-    label: 'Circular Intelligence',
-    icon: RefreshCw,
-    desc: 'Secondary material utilization rate, municipal waste flows, and industrial symbiosis recovery ratios.',
-    siSample: '% circular material rate'
-  },
-  employment: {
-    label: 'Employment Intelligence',
-    icon: Briefcase,
-    desc: 'Green transition labour share, youth NEET rates, and formal vs informal employment indicators.',
-    siSample: '% workforce share'
-  },
-  education: {
-    label: 'Education Intelligence',
-    icon: GraduationCap,
-    desc: 'Secondary scientific STEM graduation parity, foundational literacy, and climate crisis curricula.',
-    siSample: 'Parity index (GPIA)'
-  }
+const SCENE_ICONS: Record<ElementSceneId, React.FC<{ className?: string }>> = {
+  'ocean-studio': Globe2,
+  water: Droplet,
+  forest: Trees,
+  climate: CloudSun,
+  wildlife: Bird,
+  regeneration: Sprout,
+  food: Wheat,
+  energy: Zap,
+  health: HeartPulse,
+  circular: RefreshCw,
+  jobs: Briefcase,
+  education: GraduationCap,
+  geography: Globe2,
+  graph: Network,
+  forecast: TrendingUp,
+  scenarios: Compass,
+  optimization: Sliders,
+  'data-hub': Database,
+  quality: ShieldCheck,
+  privacy: Lock,
+  impact: Scale
 };
 
 export const OverviewView: React.FC<OverviewViewProps> = ({
   sources,
   datasets,
   recentJobs,
+  activeExplorerCategory,
+  onChangeExplorerCategory,
   onNavigateTab,
-  onSelectDataset,
-  onOpenTestIngestion,
+  onOpenTestIngestion
 }) => {
-  const connectedSources = sources.filter((s) => s.integrationStatus === 'connected_test').length;
+  const [heroHoveredScene, setHeroHoveredScene] = useState<ElementSceneId>('ocean-studio');
+  const currentCat =
+    CATEGORIES.find((c) => c.id === activeExplorerCategory) ?? CATEGORIES[0];
+
   const totalObsCount = datasets.reduce((acc, d) => acc + d.totalObservations, 0);
   const avgValidationRate = (
     datasets.reduce((acc, d) => acc + d.validationRate, 0) / (datasets.length || 1)
   ).toFixed(1);
 
+  const scrollToCategories = () => {
+    const el = document.getElementById('category-explorer');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
-    <div className="space-y-8 pb-12">
-      {/* Top Banner / Mission Context */}
-      <div className="border border-slate-800 bg-slate-900/60 rounded-xl p-6 sm:p-8 relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="max-w-3xl space-y-3">
-          <div className="text-xs uppercase tracking-wider text-cyan-400 font-semibold">
-            IKOSA Engineering Infrastructure · Segment 01
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            Global Data Intelligence Platform
-          </h1>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            A neutral, planetary-scale data infrastructure capable of ingesting, standardising to SI units,
-            validating and cryptographically tracing authorised environmental and socio-economic datasets from
-            international bodies, scientific networks, and national statistical agencies across all continents.
-          </p>
-          <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-400">
-            <span className="text-slate-300 font-medium">Core Architecture:</span>
-            <span>Zero Single-Country Assumptions</span>
-            <span aria-hidden="true">·</span>
-            <span>SI Metric Standards</span>
-            <span aria-hidden="true">·</span>
-            <span>Non-Political Ecological Basins</span>
-            <span aria-hidden="true">·</span>
-            <span>SHA-256 Provenance Hashes</span>
-          </div>
+    <div className="w-full">
+      {/* FULL-VIEWPORT HERO: Inspired by "World's Creative Studio" */}
+      <section
+        aria-label="World Studio Hero"
+        className="relative w-full h-[calc(100vh-4rem)] min-h-[520px] max-h-[820px] overflow-hidden"
+        style={{ background: OVERVIEW_SCENE.bgGradient }}
+      >
+        {/* Live 3D Animated Ocean Plume & Rising Bubbles */}
+        <div className="absolute inset-0">
+          <ElementScene3D
+            sceneId={heroHoveredScene}
+            fallbackGradient={OVERVIEW_SCENE.bgGradient}
+            speedMultiplier={1}
+          />
         </div>
 
-        <div className="shrink-0 flex flex-col sm:flex-row md:flex-col gap-2.5">
-          <button
-            onClick={onOpenTestIngestion}
-            className="flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-slate-300 hover:text-white bg-transparent hover:bg-slate-900 border border-slate-800 rounded-lg transition-colors whitespace-nowrap"
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-slate-400" />
-            <span>Test Ingestion Sandbox</span>
-          </button>
-        </div>
-      </div>
+        {/* Directional readability scrim (solid rgba gradient, zero backdrop-blur over WebGL) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(95deg, rgba(1,28,39,0.78) 0%, rgba(1,36,48,0.44) 44%, rgba(1,36,48,0.08) 78%, rgba(1,28,39,0.34) 100%)'
+          }}
+        />
 
-      {/* Top KPI Metrics Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="border border-slate-800 bg-slate-900/40 rounded-lg p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Registered Global Sources</span>
-            <Database className="w-4 h-4 text-cyan-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-white font-mono tabular-nums">{sources.length}</span>
-            <span className="text-xs text-slate-400 font-mono tabular-nums">
-              ({connectedSources} connected test)
-            </span>
-          </div>
-          <div className="mt-2 text-xs text-slate-500">
-            UN, NASA, NOAA, GBIF, IEA & national bureaus
-          </div>
-        </div>
-
-        <div className="border border-slate-800 bg-slate-900/40 rounded-lg p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Benchmarked Datasets</span>
-            <Layers className="w-4 h-4 text-blue-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-white font-mono tabular-nums">{datasets.length}</span>
-            <span className="text-xs text-slate-400 font-mono tabular-nums">all 9 pillars active</span>
-          </div>
-          <div className="mt-2 text-xs text-slate-500">
-            Standardised with dual original / SI units
-          </div>
-        </div>
-
-        <div className="border border-slate-800 bg-slate-900/40 rounded-lg p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Validation Pass Rate</span>
-            <CheckCircle className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-white font-mono tabular-nums">{avgValidationRate}%</span>
-            <span className="text-xs text-emerald-400 font-mono tabular-nums">
-              {totalObsCount.toLocaleString()} observations
-            </span>
-          </div>
-          <div className="mt-2 text-xs text-slate-500">
-            Schema, coordinates & IQR outlier checks
-          </div>
-        </div>
-
-        <div className="border border-slate-800 bg-slate-900/40 rounded-lg p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Recent Ingestion Jobs</span>
-            <Activity className="w-4 h-4 text-purple-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-white font-mono tabular-nums">{recentJobs.length}</span>
-            <span className="text-xs text-emerald-400 font-mono tabular-nums">100% completed</span>
-          </div>
-          <div className="mt-2 text-xs text-slate-500">
-            Live pipeline with failure recovery
-          </div>
-        </div>
-      </div>
-
-      {/* Nine IKOSA Intelligence Pillars Grid */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-white">Nine IKOSA Intelligence Pillars</h2>
-            <p className="text-xs text-slate-400">
-              Harmonised data streams supporting planetary health, resource circularity, and human development.
+        {/* Left-Aligned Hero Typography */}
+        <div className="relative z-10 max-w-7xl mx-auto h-full px-5 sm:px-8 flex flex-col justify-center pointer-events-none">
+          <div className="max-w-xl space-y-5 pointer-events-auto">
+            <p className="text-sm sm:text-base font-medium text-teal-100/90 tracking-wide">
+              Welcome to our
             </p>
+            <h1
+              className="text-4xl sm:text-6xl font-bold text-white leading-[1.06] tracking-tight"
+              style={{ textWrap: 'balance' }}
+            >
+              World&apos;s Living Studio
+            </h1>
+            <p className="text-sm sm:text-base text-teal-50/85 leading-relaxed max-w-md">
+              Explore water, forests, clean energy, climate, and global data —
+              each with its own live 3D world, neatly sorted into 5 categories.
+            </p>
+
+            {/* Primary Outlined Pill Button (matches reference screenshot "Take a tour") */}
+            <div className="pt-2 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={scrollToCategories}
+                className="inline-flex items-center gap-2.5 px-7 py-3 text-sm font-semibold text-white border border-white/80 hover:border-teal-300 hover:bg-teal-400/15 rounded-full transition-colors cursor-pointer"
+              >
+                <span>Take a tour</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigateTab('segment05')}
+                className="inline-flex items-center gap-2 px-4 py-3 text-sm font-medium text-teal-200 hover:text-white transition-colors cursor-pointer"
+              >
+                <Droplet className="w-4 h-4" />
+                <span>Jump to Water 3D</span>
+              </button>
+            </div>
+
+            {/* Quiet preview switcher — hover/click previews element 3D right in hero */}
+            <div className="pt-6 flex flex-wrap items-center gap-2">
+              <span className="text-xs text-teal-100/70 mr-1">Preview 3D:</span>
+              {(
+                [
+                  { id: 'ocean-studio', label: 'Ocean' },
+                  { id: 'water', label: 'Water' },
+                  { id: 'forest', label: 'Forest' },
+                  { id: 'energy', label: 'Energy' },
+                  { id: 'climate', label: 'Climate' }
+                ] as { id: ElementSceneId; label: string }[]
+              ).map((item) => {
+                const active = heroHoveredScene === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setHeroHoveredScene(item.id)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-teal-300/25 border-teal-200 text-white'
+                        : 'bg-[#01222e]/60 border-white/25 text-teal-100/85 hover:border-white/60'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <button
-            onClick={() => onNavigateTab('datasets')}
-            className="flex items-center gap-1 text-xs text-cyan-400 hover:text-cyan-300 font-medium transition-colors"
-          >
-            <span>Browse Full Catalogue</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {(Object.keys(PILLAR_CONFIG) as IkosaPillar[]).map((pillarKey) => {
-            const conf = PILLAR_CONFIG[pillarKey];
-            const Icon = conf.icon;
-            const pillarDatasets = datasets.filter((d) => d.pillar === pillarKey);
-            const primaryDataset = pillarDatasets[0];
-
+        {/* Right-edge quick category rail (subtle nod to reference vertical icons) */}
+        <div className="hidden lg:flex flex-col items-center gap-3 absolute right-6 top-1/2 -translate-y-1/2 z-10">
+          {CATEGORIES.map((cat) => {
+            const Icon = SCENE_ICONS[cat.modules[0].sceneId];
             return (
-              <div
-                key={pillarKey}
-                className="border border-slate-800 bg-slate-900/40 hover:bg-slate-900/70 rounded-lg p-5 transition-all flex flex-col justify-between"
+              <button
+                key={cat.id}
+                type="button"
+                title={cat.label}
+                aria-label={`Jump to ${cat.label}`}
+                onClick={() => {
+                  onChangeExplorerCategory(cat.id);
+                  scrollToCategories();
+                }}
+                className="w-9 h-9 rounded-full border border-white/30 bg-[#01222e]/65 hover:border-teal-300 hover:bg-teal-400/20 text-teal-100 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-md bg-slate-800/80 flex items-center justify-center text-cyan-400">
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <h3 className="text-sm font-semibold text-slate-100">{conf.label}</h3>
-                    </div>
-                    <span className="text-xs font-mono tabular-nums text-slate-400">
-                      {pillarDatasets.length} {pillarDatasets.length === 1 ? 'dataset' : 'datasets'}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-slate-400 leading-relaxed line-clamp-2 mb-3">
-                    {conf.desc}
-                  </p>
-
-                  <div className="text-[11px] text-slate-500 font-mono">
-                    <span className="text-slate-400">SI Units:</span> {conf.siSample}
-                  </div>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs">
-                  {primaryDataset ? (
-                    <button
-                      onClick={() => onSelectDataset(primaryDataset)}
-                      className="text-cyan-400 hover:text-cyan-300 font-medium inline-flex items-center gap-1 transition-colors"
-                    >
-                      <span className="truncate max-w-[200px]">{primaryDataset.title}</span>
-                      <ArrowUpRight className="w-3 h-3 shrink-0" />
-                    </button>
-                  ) : (
-                    <span className="text-slate-500">Staged for ingestion</span>
-                  )}
-                  <span className="text-slate-500 font-mono text-[11px]">
-                    {primaryDataset ? `${primaryDataset.totalObservations} obs` : '0 obs'}
-                  </span>
-                </div>
-              </div>
+                <Icon className="w-4 h-4" />
+              </button>
             );
           })}
         </div>
-      </div>
 
-      {/* Cross-Cutting Dimensions & Quick Actions Bar */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 border border-slate-800 bg-slate-900/30 rounded-lg p-6 space-y-4">
-          <div>
-            <h3 className="text-sm font-semibold text-white">Cross-Cutting Data Dimensions</h3>
-            <p className="text-xs text-slate-400">
-              Integrity layers that intersect every pillar without silos.
+        {/* Bottom quiet summary line */}
+        <div className="absolute bottom-5 inset-x-0 z-10 pointer-events-none">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between text-xs text-teal-100/75">
+            <span>Drag anywhere on the 3D scene to orbit</span>
+            <span className="hidden sm:inline font-mono tabular-nums">
+              {sources.length} sources · {datasets.length} datasets · {totalObsCount.toLocaleString()} observations
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* COMPACT SINGLE-SCREEN CATEGORY EXPLORER (No 10-mile vertical scroll!) */}
+      <section
+        id="category-explorer"
+        aria-label="Browse by Category"
+        className="max-w-7xl mx-auto px-5 sm:px-8 py-10 space-y-6"
+      >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-teal-200/12 pb-5">
+          <div className="space-y-1">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              Browse by Category
+            </h2>
+            <p className="text-sm text-teal-100/70">
+              Pick a category to jump straight into its animated 3D world and live data.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div className="border border-slate-800/80 bg-slate-900/60 rounded p-3 space-y-1">
-              <div className="font-medium text-slate-200">Animal Welfare & WOAH Surveillance</div>
-              <div className="text-slate-400 leading-normal">
-                Zoonotic spillover risk, humane livestock densities, and wildlife habitat integrity.
-              </div>
-            </div>
-            <div className="border border-slate-800/80 bg-slate-900/60 rounded p-3 space-y-1">
-              <div className="font-medium text-slate-200">Biodiversity & GBIF Taxa Occurrence</div>
-              <div className="text-slate-400 leading-normal">
-                Species extinction risk indices and genetic diversity in non-cultivated reservoirs.
-              </div>
-            </div>
-            <div className="border border-slate-800/80 bg-slate-900/60 rounded p-3 space-y-1">
-              <div className="font-medium text-slate-200">Ecosystem Health & Hydro-Basins</div>
-              <div className="text-slate-400 leading-normal">
-                Amazon, Rhine, Lake Victoria, Murray-Darling and Mackenzie watershed buffers.
-              </div>
-            </div>
-            <div className="border border-slate-800/80 bg-slate-900/60 rounded p-3 space-y-1">
-              <div className="font-medium text-slate-200">Financial Integrity & Provenance Ledger</div>
-              <div className="text-slate-400 leading-normal">
-                Audited international pricing indices, zero currency bias, IMF reference rates.
-              </div>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={onOpenTestIngestion}
+            className="self-start md:self-auto px-4 py-2 text-xs font-semibold text-teal-200 border border-teal-300/40 hover:border-teal-200 hover:bg-teal-400/10 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Open Data Ingestion Tool
+          </button>
         </div>
 
-        <div className="border border-slate-800 bg-slate-900/30 rounded-lg p-6 space-y-4 flex flex-col justify-between">
-          <div>
-            <h3 className="text-sm font-semibold text-white">Pipeline Ingestion Sandbox</h3>
-            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-              Test ingestion with raw CSV/JSON payloads. Observe automatic schema parsing, SI conversion,
-              outlier identification, and cryptographic provenance hash creation.
-            </p>
-          </div>
-
-          <div className="space-y-2 pt-2">
-            <button
-              onClick={onOpenTestIngestion}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Launch Ingestion Console</span>
-            </button>
-            <button
-              onClick={() => onNavigateTab('sources')}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium text-slate-300 hover:text-white bg-transparent hover:bg-slate-900 rounded-lg transition-colors"
-            >
-              <span>Explore Global Source Registry</span>
-            </button>
-          </div>
+        {/* 5 Clean Category Tabs */}
+        <div
+          role="tablist"
+          aria-label="Platform Categories"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {CATEGORIES.map((cat) => {
+            const isSelected = cat.id === currentCat.id;
+            return (
+              <button
+                key={cat.id}
+                role="tab"
+                aria-selected={isSelected}
+                type="button"
+                onClick={() => onChangeExplorerCategory(cat.id)}
+                className={`px-4 py-2.5 text-sm font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
+                  isSelected
+                    ? 'bg-teal-400 text-[#01202c] border-teal-300 font-semibold'
+                    : 'bg-[#032c3b] text-slate-200 border-teal-200/15 hover:border-teal-300/50 hover:text-white'
+                }`}
+              >
+                {cat.label}
+                <span
+                  className={`ml-2 text-xs tabular-nums ${
+                    isSelected ? 'text-[#01202c]/70' : 'text-teal-300/70'
+                  }`}
+                >
+                  {cat.modules.length}
+                </span>
+              </button>
+            );
+          })}
         </div>
-      </div>
+
+        {/* Category Description */}
+        <p className="text-sm text-slate-300">{currentCat.description}</p>
+
+        {/* Single-Row / Compact Grid of Modules in Selected Category */}
+        <div
+          key={currentCat.id}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 ikosa-fade-up"
+        >
+          {currentCat.modules.map((mod) => {
+            const Icon = SCENE_ICONS[mod.sceneId];
+            return (
+              <button
+                key={mod.id}
+                type="button"
+                onClick={() => onNavigateTab(mod.id)}
+                className="group text-left rounded-2xl overflow-hidden border border-teal-200/15 hover:border-teal-300/60 bg-[#032a38] hover:bg-[#053547] transition-all flex flex-col justify-between p-5 min-h-[196px] cursor-pointer"
+                style={{ backgroundImage: mod.bgGradient }}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div
+                      className="w-10 h-10 rounded-xl flex items-center justify-center bg-black/25 border border-white/15"
+                      style={{ color: mod.accentHex }}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-white/50 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                  </div>
+
+                  <div>
+                    <h3 className="text-base font-semibold text-white">
+                      {mod.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs text-teal-50/75 leading-relaxed line-clamp-3">
+                      {mod.summary}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-4 mt-3 border-t border-white/12 text-[11px] text-teal-100/75 flex items-center justify-between">
+                  <span>{mod.defaultHighlights.slice(0, 2).join(' · ')}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Quiet inline summary metadata (Zero-Pill Discipline) */}
+        <div className="pt-4 border-t border-teal-200/10 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>{sources.length} global sources</span>
+            <span aria-hidden="true">·</span>
+            <span>{datasets.length} datasets</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums">{avgValidationRate}% validation rate</span>
+            <span aria-hidden="true">·</span>
+            <span>{recentJobs.length} completed ingestion jobs</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('datasets')}
+            className="text-teal-300 hover:text-teal-200 font-medium inline-flex items-center gap-1 cursor-pointer"
+          >
+            <span>Browse Dataset Catalogue</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </section>
     </div>
   );
 };

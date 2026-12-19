@@ -12,7 +12,7 @@ import {
   BENCHMARK_REPRODUCIBILITY_RECORDS,
   BENCHMARK_UNCERTAINTY_MODELS
 } from './batch1Data';
-import { ScientificValidationStep, ScientificReproducibilityRecord } from '../types/batch1';
+import { ScientificValidationStep, ScientificReproducibilityRecord } from './batch1';
 import {
   ShieldCheck,
   CheckCircle2,

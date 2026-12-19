@@ -25,7 +25,7 @@ import {
   WaterInfrastructureFacility,
   WaterRiskAssessment,
   WaterCrossPillarLinkage
-} from '../types/batch1';
+} from './batch1';
 import {
   Droplets,
   Activity,

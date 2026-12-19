@@ -28,7 +28,7 @@ import {
   BENCHMARK_INTERVENTIONS,
   BENCHMARK_MULTI_OBJECTIVE_PARETO
 } from './batch4Data';
-import { InterventionDefinition } from '../types/batch4';
+import { InterventionDefinition } from './batch4';
 
 export const Segment17InterventionView: React.FC = () => {
   const [selectedDomain, setSelectedDomain] = useState<string>('all');

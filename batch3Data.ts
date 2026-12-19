@@ -35,7 +35,7 @@ import {
   PredictiveModelMetadata,
   HistoricalObservationPoint,
   Batch3CrossPillarSynergy
-} from '../types/batch3';
+} from './batch3';
 
 // ============================================================================
 // SEGMENT 11: CIRCULAR INTELLIGENCE BENCHMARKS

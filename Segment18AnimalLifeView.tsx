@@ -30,7 +30,7 @@ import {
   BENCHMARK_ANIMAL_POPULATIONS,
   BENCHMARK_ANIMAL_WELFARE_ASSESSMENTS
 } from './batch4Data';
-import { AnimalLifeCategory, AnimalPopulationRecord } from '../types/batch4';
+import { AnimalLifeCategory, AnimalPopulationRecord } from './batch4';
 
 export const Segment18AnimalLifeView: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');

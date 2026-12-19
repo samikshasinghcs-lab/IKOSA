@@ -25,7 +25,7 @@ import {
   Search
 } from 'lucide-react';
 import { BENCHMARK_REGENERATION_PROJECTS } from './batch4Data';
-import { EcologicalRestorationProject } from '../types/batch4';
+import { EcologicalRestorationProject } from './batch4';
 
 export const Segment19RegenerationView: React.FC = () => {
   const [selectedType, setSelectedType] = useState<string>('all');

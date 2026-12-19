@@ -33,7 +33,7 @@ import {
   BENCHMARK_GREEN_JOBS,
   BENCHMARK_FAIR_EMPLOYMENT
 } from './batch3Data';
-import { SkillsMatchingResult } from '../types/batch3';
+import { SkillsMatchingResult } from './batch3';
 
 type SubTab =
   | 'labour_market'

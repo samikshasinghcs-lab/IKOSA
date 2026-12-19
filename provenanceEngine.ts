@@ -6,7 +6,7 @@
  * conversion parameters, and calibration certificates.
  */
 
-import { DataProvenance, TransformationStep, ObservationClassification } from '../types/intelligence';
+import { DataProvenance, TransformationStep, ObservationClassification } from './intelligence';
 
 /**
  * Creates a deterministic lineage fingerprint hash for an observation record.

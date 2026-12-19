@@ -10,11 +10,11 @@ import path from 'path';
 import fs from 'fs';
 import { createHash, randomUUID } from 'crypto';
 import { fileURLToPath } from 'url';
-import { INITIAL_DATA_SOURCES, INITIAL_DATASETS, INITIAL_INGESTION_JOBS } from './src/data/registryData';
-import { executeIngestionPipeline, parseCsvPayload } from './src/services/ingestionEngine';
-import { computeQualitySummary } from './src/services/validationEngine';
-import { GLOBAL_COUNTRY_REGISTRY } from './src/services/standardisationEngine';
-import { IkosaPillar, DataSource, Dataset, IngestionJob } from './src/types/intelligence';
+import { INITIAL_DATA_SOURCES, INITIAL_DATASETS, INITIAL_INGESTION_JOBS } from './registryData';
+import { executeIngestionPipeline, parseCsvPayload } from './ingestionEngine';
+import { computeQualitySummary } from './validationEngine';
+import { GLOBAL_COUNTRY_REGISTRY } from './standardisationEngine';
+import { IkosaPillar, DataSource, Dataset, IngestionJob } from './intelligence';
 import {
   BENCHMARK_GEOGRAPHIC_ENTITIES,
   BENCHMARK_SITE_LOCATIONS,
@@ -32,7 +32,7 @@ import {
   BENCHMARK_WATER_INFRASTRUCTURE,
   BENCHMARK_WATER_RISKS,
   BENCHMARK_WATER_CROSS_PILLAR_LINKAGES
-} from './src/data/batch1Data';
+} from './batch1Data';
 import {
   BENCHMARK_FOOD_SECURITY,
   BENCHMARK_AGRICULTURAL_PRODUCTION,
@@ -60,7 +60,7 @@ import {
   BENCHMARK_WILDLIFE_CORRIDORS,
   BENCHMARK_ECOLOGICAL_RESTORATION,
   BENCHMARK_BATCH2_SYNERGIES
-} from './src/data/batch2Data';
+} from './batch2Data';
 import {
   BENCHMARK_MATERIAL_FLOWS,
   BENCHMARK_WASTE_STREAMS,
@@ -87,7 +87,7 @@ import {
   BENCHMARK_PREDICTIVE_MODELS,
   BENCHMARK_HISTORICAL_TIME_SERIES,
   BENCHMARK_BATCH3_CROSS_PILLAR_SYNERGIES
-} from './src/data/batch3Data';
+} from './batch3Data';
 import {
   BENCHMARK_SCENARIOS,
   BENCHMARK_INTERVENTIONS,
@@ -100,9 +100,9 @@ import {
   BENCHMARK_FIVE_DIMENSIONAL_IMPACTS,
   BENCHMARK_FAILED_INTERVENTIONS,
   BENCHMARK_BATCH4_SYNERGIES
-} from './src/data/batch4Data';
-import { globalKnowledgeGraph } from './src/services/knowledgeGraphEngine';
-import { globalPredictiveEngine } from './src/services/predictiveEngine';
+} from './batch4Data';
+import { globalKnowledgeGraph } from './knowledgeGraphEngine';
+import { globalPredictiveEngine } from './predictiveEngine';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1153,8 +1153,8 @@ async function startServer() {
     }
   }
 
-  app.listen(PORT, () => {
-    console.log(`IKOSA Platform Server running on port ${PORT}`);
+  app.listen(Number(PORT), '0.0.0.0', () => {
+    console.log(`IKOSA Platform Server running on http://0.0.0.0:${PORT}`);
   });
 }
 

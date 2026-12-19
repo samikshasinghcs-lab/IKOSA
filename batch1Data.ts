@@ -21,7 +21,7 @@ import {
   WaterInfrastructureFacility,
   WaterRiskAssessment,
   WaterCrossPillarLinkage
-} from '../types/batch1';
+} from './batch1';
 
 // ============================================================================
 // SEGMENT 02: GLOBAL GEOGRAPHIC INTELLIGENCE BENCHMARKS

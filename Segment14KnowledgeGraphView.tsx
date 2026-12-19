@@ -31,7 +31,7 @@ import {
   KnowledgeGraphEdge,
   EvidenceClassification,
   ImpactChainSimulation
-} from '../types/batch3';
+} from './batch3';
 import { IkosaPillar } from './intelligence';
 
 export const Segment14KnowledgeGraphView: React.FC = () => {

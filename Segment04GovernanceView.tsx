@@ -12,7 +12,7 @@ import {
   BENCHMARK_DATA_RIGHTS_REQUESTS,
   BENCHMARK_GOVERNANCE_LOGS
 } from './batch1Data';
-import { PrivacyImpactAssessment, DataRightsRequest, GovernanceAuditLog, UserRole } from '../types/batch1';
+import { PrivacyImpactAssessment, DataRightsRequest, GovernanceAuditLog, UserRole } from './batch1';
 import {
   ShieldAlert,
   Lock,

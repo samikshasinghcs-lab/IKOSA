@@ -6,7 +6,7 @@
  * strict observation taxonomy classification.
  */
 
-import { StandardisedObservation, ObservationClassification, QualityMetricSummary, IkosaPillar } from '../types/intelligence';
+import { StandardisedObservation, ObservationClassification, QualityMetricSummary, IkosaPillar } from './intelligence';
 
 export interface ValidationIssue {
   field: string;

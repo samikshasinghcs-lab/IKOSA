@@ -1,22 +1,29 @@
 /**
- * IKOSA — Global Data Intelligence (Segment 01)
+ * IKOSA — Global Data Intelligence Platform
  * Main Application Entry Point
- * 
- * Neutral, planetary-scale data infrastructure supporting all 9 IKOSA intelligence pillars:
- * Water, Food, Energy, Health, Climate, Habitat, Circular, Employment, Education.
- * Zero single-country assumptions. Decoupled biophysical boundaries and SI standardisation.
+ *
+ * Combines the "World's Creative Studio"-inspired live 3D animated UI across
+ * every single element with a clean 5-category navigation structure so users
+ * can reach any module in one click without endless scrolling.
  */
 
 import React, { useState } from 'react';
 import { DataSource, Dataset, IngestionJob, StandardisedObservation, UserRole } from './intelligence';
 import { INITIAL_DATA_SOURCES, INITIAL_DATASETS, INITIAL_INGESTION_JOBS } from './registryData';
-import { Header, NavigationTab } from './Header';
+import { Header } from './Header';
+import {
+  CategoryId,
+  NavigationTab,
+  getCategoryById,
+  getCategoryForTab,
+  getModuleForTab,
+  resolveCanonicalTab
+} from './navigationCatalog';
 import { OverviewView } from './OverviewView';
+import { ModuleStudioStage } from './ModuleStudioStage';
 import { SourceRegistryView } from './SourceRegistryView';
 import { DatasetCatalogueView } from './DatasetCatalogueView';
 import { IngestionConsoleView } from './IngestionConsoleView';
-import { QualityCenterView } from './QualityCenterView';
-import { GeographicExplorerView } from './GeographicExplorerView';
 import { Segment02GeographicView } from './Segment02GeographicView';
 import { Segment03QualityView } from './Segment03QualityView';
 import { Segment04GovernanceView } from './Segment04GovernanceView';
@@ -43,7 +50,9 @@ import { executeIngestionPipeline, IngestionInputRecord } from './ingestionEngin
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavigationTab>('overview');
+  const [explorerCategory, setExplorerCategory] = useState<CategoryId>('planet');
   const [segment01SubTab, setSegment01SubTab] = useState<'sources' | 'datasets' | 'ingestion'>('sources');
+  const [isStageExpanded, setIsStageExpanded] = useState(false);
 
   const [sources, setSources] = useState<DataSource[]>(INITIAL_DATA_SOURCES);
   const [datasets, setDatasets] = useState<Dataset[]>(INITIAL_DATASETS);
@@ -56,6 +65,34 @@ export default function App() {
   const [currentRole, setCurrentRole] = useState<UserRole>('scientific_researcher');
   const [testPassRate, setTestPassRate] = useState<number>(100);
 
+  const handleSelectTab = (tab: NavigationTab) => {
+    if (tab === 'sources' || tab === 'datasets' || tab === 'ingestion') {
+      setSegment01SubTab(tab);
+      setActiveTab('segment01');
+    } else {
+      setActiveTab(resolveCanonicalTab(tab));
+    }
+    const cat = getCategoryForTab(tab);
+    if (cat) setExplorerCategory(cat.id);
+    setIsStageExpanded(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectCategory = (categoryId: CategoryId) => {
+    const group = getCategoryById(categoryId);
+    setExplorerCategory(categoryId);
+    setActiveTab(group.defaultTab);
+    setIsStageExpanded(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleJumpToData = () => {
+    setIsStageExpanded(false);
+    setTimeout(() => {
+      document.getElementById('module-data-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
   // Ingestion execution handler
   const handleExecuteNewJob = (
     records: IngestionInputRecord[],
@@ -63,16 +100,13 @@ export default function App() {
   ) => {
     const jobId = `job_ing_${Date.now().toString().slice(-4)}`;
     const allExistingObs = datasets.flatMap((d) => d.sampleObservations);
-
     const result = executeIngestionPipeline(jobId, records, allExistingObs);
 
-    // Update historical jobs
     setJobs((prev) => [result.job, ...prev]);
 
-    // Append new standardised observations to matching datasets
     if (result.standardisedObservations.length > 0) {
-      setDatasets((prevDatasets) => {
-        return prevDatasets.map((ds) => {
+      setDatasets((prevDatasets) =>
+        prevDatasets.map((ds) => {
           const matchingObs = result.standardisedObservations.filter(
             (o) => o.datasetId === ds.id || o.pillar === ds.pillar
           );
@@ -85,269 +119,226 @@ export default function App() {
             };
           }
           return ds;
-        });
-      });
+        })
+      );
     }
 
     onComplete(result.standardisedObservations, result.job);
   };
 
-  // Test ping connection handler
   const handleTestConnection = (sourceId: string) => {
     setSources((prev) =>
-      prev.map((src) => {
-        if (src.id === sourceId) {
-          return {
-            ...src,
-            integrationStatus: 'connected_test',
-            lastSuccessfulRetrieval: new Date().toISOString()
-          };
-        }
-        return src;
-      })
+      prev.map((src) =>
+        src.id === sourceId
+          ? {
+              ...src,
+              integrationStatus: 'connected_test',
+              lastSuccessfulRetrieval: new Date().toISOString()
+            }
+          : src
+      )
     );
   };
 
-  // Register new source handler
   const handleSaveSource = (newSource: DataSource) => {
     setSources((prev) => [newSource, ...prev]);
   };
 
+  const currentModule = getModuleForTab(activeTab);
+  const currentCategory = getCategoryForTab(activeTab);
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* 3-Zone Top Bar Contract */}
+    <div className="min-h-screen bg-[#01202c] text-slate-100 flex flex-col pt-16">
+      {/* Minimal 3-Zone Top Navigation Bar */}
       <Header
         activeTab={activeTab}
-        onSelectTab={(tab) => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onSelectTab={handleSelectTab}
+        onSelectCategory={handleSelectCategory}
         onOpenTestSuite={() => setIsTestSuiteOpen(true)}
-        currentRole={currentRole}
-        onChangeRole={setCurrentRole}
         testPassRate={testPassRate}
       />
 
-      {/* Main Viewport Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
-        {activeTab === 'overview' && (
+      {/* OVERVIEW: Full-Viewport 3D Studio Hero + Compact Category Explorer */}
+      {activeTab === 'overview' && (
+        <main className="flex-1 w-full">
           <OverviewView
             sources={sources}
             datasets={datasets}
             recentJobs={jobs}
-            onNavigateTab={(tab) => {
-              if (tab === 'sources' || tab === 'datasets' || tab === 'ingestion') {
-                setActiveTab('segment01');
-                setSegment01SubTab(tab);
-              } else if (tab === 'quality') {
-                setActiveTab('segment03');
-              } else if (tab === 'geography') {
-                setActiveTab('segment02');
-              } else {
-                setActiveTab(tab);
-              }
-            }}
+            activeExplorerCategory={explorerCategory}
+            onChangeExplorerCategory={setExplorerCategory}
+            onNavigateTab={handleSelectTab}
             onSelectDataset={(ds) => {
               setSelectedDataset(ds);
-              setActiveTab('segment01');
               setSegment01SubTab('datasets');
+              setActiveTab('segment01');
+              setExplorerCategory('data');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onOpenTestIngestion={() => {
-              setActiveTab('segment01');
               setSegment01SubTab('ingestion');
+              setActiveTab('segment01');
+              setExplorerCategory('data');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
-        )}
+        </main>
+      )}
 
-        {/* SEGMENT 01: GLOBAL DATA INTELLIGENCE */}
-        {(activeTab === 'segment01' || activeTab === 'sources' || activeTab === 'datasets' || activeTab === 'ingestion') && (
-          <div className="space-y-6">
-            <div className="flex items-center gap-2 border-b border-slate-800 pb-px text-sm">
-              <button
-                onClick={() => setSegment01SubTab('sources')}
-                className={`px-4 py-2 font-medium whitespace-nowrap transition-colors border-b-2 ${
-                  segment01SubTab === 'sources' && (activeTab === 'segment01' || activeTab === 'sources')
-                    ? 'border-cyan-400 text-cyan-400 font-semibold'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Global Source Registry
-              </button>
-              <button
-                onClick={() => setSegment01SubTab('datasets')}
-                className={`px-4 py-2 font-medium whitespace-nowrap transition-colors border-b-2 ${
-                  segment01SubTab === 'datasets' || activeTab === 'datasets'
-                    ? 'border-cyan-400 text-cyan-400 font-semibold'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Dataset Catalogue & Lineage
-              </button>
-              <button
-                onClick={() => setSegment01SubTab('ingestion')}
-                className={`px-4 py-2 font-medium whitespace-nowrap transition-colors border-b-2 ${
-                  segment01SubTab === 'ingestion' || activeTab === 'ingestion'
-                    ? 'border-cyan-400 text-cyan-400 font-semibold'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Ingestion & Pipeline Engine
-              </button>
-            </div>
-
-            {(segment01SubTab === 'sources' || activeTab === 'sources') && (
-              <SourceRegistryView
-                sources={sources}
-                onAddNewSource={() => setIsNewSourceModalOpen(true)}
-                onTestConnection={handleTestConnection}
-                onSelectSource={() => {}}
-              />
-            )}
-
-            {(segment01SubTab === 'datasets' || activeTab === 'datasets') && (
-              <DatasetCatalogueView
-                datasets={datasets}
-                selectedDataset={selectedDataset}
-                onSelectDataset={setSelectedDataset}
-                onInspectProvenance={(obs) => setProvenanceObservation(obs)}
-              />
-            )}
-
-            {(segment01SubTab === 'ingestion' || activeTab === 'ingestion') && (
-              <IngestionConsoleView
-                jobs={jobs}
-                onExecuteNewJob={handleExecuteNewJob}
-                onRetryJob={() => {}}
-                onInspectProvenance={(obs) => setProvenanceObservation(obs)}
-              />
-            )}
-          </div>
-        )}
-
-        {/* SEGMENT 02: GLOBAL GEOGRAPHIC INTELLIGENCE */}
-        {(activeTab === 'segment02' || activeTab === 'geography') && (
-          <Segment02GeographicView />
-        )}
-
-        {/* SEGMENT 03: DATA QUALITY & SCIENTIFIC INTEGRITY */}
-        {(activeTab === 'segment03' || activeTab === 'quality') && (
-          <Segment03QualityView />
-        )}
-
-        {/* SEGMENT 04: PRIVACY & DATA GOVERNANCE */}
-        {activeTab === 'segment04' && (
-          <Segment04GovernanceView
-            currentRole={currentRole}
-            onChangeRole={setCurrentRole}
+      {/* EVERY MODULE VIEW: Live Element-Specific 3D Stage + Compact Data Panel */}
+      {activeTab !== 'overview' && currentCategory && (
+        <>
+          <ModuleStudioStage
+            moduleItem={currentModule}
+            category={currentCategory}
+            onSelectTab={handleSelectTab}
+            onBackHome={() => handleSelectTab('overview')}
+            isExpanded={isStageExpanded}
+            onToggleExpand={() => setIsStageExpanded((v) => !v)}
+            onJumpToData={handleJumpToData}
           />
-        )}
 
-        {/* SEGMENT 05: WATER INTELLIGENCE */}
-        {activeTab === 'segment05' && (
-          <Segment05WaterView />
-        )}
+          {!isStageExpanded && (
+            <main
+              id="module-data-panel"
+              className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8"
+            >
+              {/* Role selector inline only inside Data & Governance area (keeps top bar minimal) */}
+              {activeTab === 'segment04' && (
+                <div className="mb-4 flex items-center justify-end gap-2 text-xs text-slate-300">
+                  <span className="text-slate-400">Preview role:</span>
+                  <select
+                    aria-label="Preview role"
+                    value={currentRole}
+                    onChange={(e) => setCurrentRole(e.target.value as UserRole)}
+                    className="bg-[#032a38] border border-teal-200/20 rounded-full px-3 py-1.5 text-slate-100 focus:outline-none cursor-pointer"
+                  >
+                    <option value="public_observer">Public Observer</option>
+                    <option value="community_participant">Community Participant</option>
+                    <option value="scientific_researcher">Scientific Researcher</option>
+                    <option value="institutional_custodian">Institutional Custodian</option>
+                    <option value="government_auditor">Government Auditor</option>
+                    <option value="data_protection_officer">Data Protection Officer</option>
+                    <option value="platform_administrator">Platform Administrator</option>
+                  </select>
+                </div>
+              )}
 
-        {/* SEGMENT 06: FOOD INTELLIGENCE */}
-        {activeTab === 'segment06' && (
-          <Segment06FoodView />
-        )}
+              {/* SEGMENT 01: GLOBAL DATA HUB */}
+              {activeTab === 'segment01' && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-center gap-2 border-b border-teal-200/15 pb-3 text-sm">
+                    <button
+                      type="button"
+                      onClick={() => setSegment01SubTab('sources')}
+                      className={`px-4 py-2 rounded-full font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                        segment01SubTab === 'sources'
+                          ? 'bg-teal-400 text-[#01202c] font-semibold'
+                          : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      Data Sources
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSegment01SubTab('datasets')}
+                      className={`px-4 py-2 rounded-full font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                        segment01SubTab === 'datasets'
+                          ? 'bg-teal-400 text-[#01202c] font-semibold'
+                          : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      Datasets &amp; Lineage
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSegment01SubTab('ingestion')}
+                      className={`px-4 py-2 rounded-full font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                        segment01SubTab === 'ingestion'
+                          ? 'bg-teal-400 text-[#01202c] font-semibold'
+                          : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      Import Data
+                    </button>
+                  </div>
 
-        {/* SEGMENT 07: ENERGY INTELLIGENCE */}
-        {activeTab === 'segment07' && (
-          <Segment07EnergyView />
-        )}
+                  {segment01SubTab === 'sources' && (
+                    <SourceRegistryView
+                      sources={sources}
+                      onAddNewSource={() => setIsNewSourceModalOpen(true)}
+                      onTestConnection={handleTestConnection}
+                      onSelectSource={() => {}}
+                    />
+                  )}
 
-        {/* SEGMENT 08: HEALTH INTELLIGENCE */}
-        {activeTab === 'segment08' && (
-          <Segment08HealthView />
-        )}
+                  {segment01SubTab === 'datasets' && (
+                    <DatasetCatalogueView
+                      datasets={datasets}
+                      selectedDataset={selectedDataset}
+                      onSelectDataset={setSelectedDataset}
+                      onInspectProvenance={(obs) => setProvenanceObservation(obs)}
+                    />
+                  )}
 
-        {/* SEGMENT 09: CLIMATE INTELLIGENCE */}
-        {activeTab === 'segment09' && (
-          <Segment09ClimateView />
-        )}
+                  {segment01SubTab === 'ingestion' && (
+                    <IngestionConsoleView
+                      jobs={jobs}
+                      onExecuteNewJob={handleExecuteNewJob}
+                      onRetryJob={() => {}}
+                      onInspectProvenance={(obs) => setProvenanceObservation(obs)}
+                    />
+                  )}
+                </div>
+              )}
 
-        {/* SEGMENT 10: HABITAT INTELLIGENCE */}
-        {activeTab === 'segment10' && (
-          <Segment10HabitatView />
-        )}
+              {activeTab === 'segment02' && <Segment02GeographicView />}
+              {activeTab === 'segment03' && <Segment03QualityView />}
+              {activeTab === 'segment04' && (
+                <Segment04GovernanceView currentRole={currentRole} onChangeRole={setCurrentRole} />
+              )}
+              {activeTab === 'segment05' && <Segment05WaterView />}
+              {activeTab === 'segment06' && <Segment06FoodView />}
+              {activeTab === 'segment07' && <Segment07EnergyView />}
+              {activeTab === 'segment08' && <Segment08HealthView />}
+              {activeTab === 'segment09' && <Segment09ClimateView />}
+              {activeTab === 'segment10' && <Segment10HabitatView />}
+              {activeTab === 'segment11' && <Segment11CircularView />}
+              {activeTab === 'segment12' && <Segment12EmploymentView />}
+              {activeTab === 'segment13' && <Segment13EducationView />}
+              {activeTab === 'segment14' && <Segment14KnowledgeGraphView />}
+              {activeTab === 'segment15' && <Segment15PredictiveView />}
+              {activeTab === 'segment16' && <Segment16ScenarioView />}
+              {activeTab === 'segment17' && <Segment17InterventionView />}
+              {activeTab === 'segment18' && <Segment18AnimalLifeView />}
+              {activeTab === 'segment19' && <Segment19RegenerationView />}
+              {activeTab === 'segment20' && <Segment20AccountabilityView />}
+            </main>
+          )}
+        </>
+      )}
 
-        {/* SEGMENT 11: CIRCULAR INTELLIGENCE */}
-        {activeTab === 'segment11' && (
-          <Segment11CircularView />
-        )}
-
-        {/* SEGMENT 12: EMPLOYMENT INTELLIGENCE */}
-        {activeTab === 'segment12' && (
-          <Segment12EmploymentView />
-        )}
-
-        {/* SEGMENT 13: EDUCATION INTELLIGENCE */}
-        {activeTab === 'segment13' && (
-          <Segment13EducationView />
-        )}
-
-        {/* SEGMENT 14: INTERDEPENDENCY & KNOWLEDGE GRAPH */}
-        {activeTab === 'segment14' && (
-          <Segment14KnowledgeGraphView />
-        )}
-
-        {/* SEGMENT 15: PREDICTIVE INTELLIGENCE */}
-        {activeTab === 'segment15' && (
-          <Segment15PredictiveView />
-        )}
-
-        {/* SEGMENT 16: SCENARIO INTELLIGENCE */}
-        {activeTab === 'segment16' && (
-          <Segment16ScenarioView />
-        )}
-
-        {/* SEGMENT 17: INTERVENTION OPTIMISATION */}
-        {activeTab === 'segment17' && (
-          <Segment17InterventionView />
-        )}
-
-        {/* SEGMENT 18: ANIMAL LIFE INTELLIGENCE */}
-        {activeTab === 'segment18' && (
-          <Segment18AnimalLifeView />
-        )}
-
-        {/* SEGMENT 19: EARTH REGENERATION */}
-        {activeTab === 'segment19' && (
-          <Segment19RegenerationView />
-        )}
-
-        {/* SEGMENT 20: ACCOUNTABILITY & IMPACT */}
-        {activeTab === 'segment20' && (
-          <Segment20AccountabilityView />
-        )}
-      </main>
-
-      {/* Footer */}
-      <footer className="mt-auto border-t border-slate-900 bg-slate-950/80 py-6 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="font-semibold text-slate-400">IKOSA Platform</span>
-            <span aria-hidden="true">·</span>
-            <span>Segment 01: Global Data Intelligence</span>
-            <span aria-hidden="true">·</span>
-            <span>Symphony of Life and Earth</span>
-          </div>
-
-          <div className="flex items-center gap-4 text-[11px] font-mono text-slate-500">
-            <span>EARTH · LIFE · PROGRESS</span>
-            <span aria-hidden="true">·</span>
+      {/* Quiet Compact Footer */}
+      {!isStageExpanded && (
+        <footer className="mt-auto border-t border-teal-200/12 bg-[#011a24] py-5 text-xs text-slate-400">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="font-semibold text-white">IKOSA</span>
+              <span aria-hidden="true">·</span>
+              <span>Symphony of Life and Earth</span>
+            </div>
             <button
+              type="button"
               onClick={() => setIsTestSuiteOpen(true)}
-              className="text-slate-400 hover:text-slate-200 underline"
+              className="text-teal-300/90 hover:text-teal-200 underline cursor-pointer"
             >
               Automated Tests ({testPassRate}% Pass)
             </button>
           </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
-      {/* Modals & Overlays */}
+      {/* Modals */}
       <ProvenanceInspectorModal
         observation={provenanceObservation}
         onClose={() => setProvenanceObservation(null)}

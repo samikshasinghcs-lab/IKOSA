@@ -5,7 +5,7 @@
  * and cross-cutting dimensions across all continents.
  */
 
-import { DataSource, Dataset, StandardisedObservation } from '../types/intelligence';
+import { DataSource, Dataset, StandardisedObservation } from './intelligence';
 
 export const INITIAL_DATA_SOURCES: DataSource[] = [
   {

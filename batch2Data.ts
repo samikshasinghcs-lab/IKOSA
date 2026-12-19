@@ -31,7 +31,7 @@ import {
   WildlifeCorridorConnectivityRecord,
   EcologicalRestorationProjectRecord,
   Batch2CrossPillarSynergy
-} from '../types/batch2';
+} from './batch2';
 
 // ============================================================================
 // SEGMENT 06: FOOD INTELLIGENCE BENCHMARKS

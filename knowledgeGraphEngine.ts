@@ -18,7 +18,7 @@ import {
   ImpactChainSimulation,
   EvidenceClassification,
   GraphNodeType
-} from '../types/batch3';
+} from './batch3';
 import {
   BENCHMARK_GRAPH_NODES,
   BENCHMARK_GRAPH_EDGES

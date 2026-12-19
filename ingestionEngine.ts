@@ -6,7 +6,7 @@
  * cryptographic provenance sealing, and comprehensive failure logging.
  */
 
-import { IngestionJob, StandardisedObservation, IkosaPillar, ObservationClassification } from '../types/intelligence';
+import { IngestionJob, StandardisedObservation, IkosaPillar, ObservationClassification } from './intelligence';
 import { standardiseValue, resolveAdministrativeStructure } from './standardisationEngine';
 import { validateObservation } from './validationEngine';
 import { buildProvenanceRecord } from './provenanceEngine';

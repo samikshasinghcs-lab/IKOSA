@@ -12,7 +12,7 @@ import {
   BENCHMARK_SITE_LOCATIONS,
   BENCHMARK_BIOPHYSICAL_REGIONS
 } from './batch1Data';
-import { GeographicEntity, SiteLocation, BiophysicalRegion } from '../types/batch1';
+import { GeographicEntity, SiteLocation, BiophysicalRegion } from './batch1';
 import {
   Globe,
   MapPin,

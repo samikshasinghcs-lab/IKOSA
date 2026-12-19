@@ -21,7 +21,7 @@ import {
   FinancialTraceabilityChain,
   FiveDimensionalImpactScore,
   FailedInterventionRecord
-} from '../types/batch4';
+} from './batch4';
 
 // ============================================================================
 // SEGMENT 16: SCENARIO INTELLIGENCE BENCHMARKS (10 MANDATORY CATEGORIES)

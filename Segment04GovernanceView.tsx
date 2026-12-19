@@ -11,7 +11,7 @@ import {
   BENCHMARK_PRIVACY_IMPACT_ASSESSMENTS,
   BENCHMARK_DATA_RIGHTS_REQUESTS,
   BENCHMARK_GOVERNANCE_LOGS
-} from '../data/batch1Data';
+} from './batch1Data';
 import { PrivacyImpactAssessment, DataRightsRequest, GovernanceAuditLog, UserRole } from '../types/batch1';
 import {
   ShieldAlert,

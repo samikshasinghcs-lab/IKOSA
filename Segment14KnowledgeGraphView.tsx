@@ -25,14 +25,14 @@ import {
   CheckCircle2,
   Maximize2
 } from 'lucide-react';
-import { globalKnowledgeGraph } from '../services/knowledgeGraphEngine';
+import { globalKnowledgeGraph } from './knowledgeGraphEngine';
 import {
   KnowledgeGraphNode,
   KnowledgeGraphEdge,
   EvidenceClassification,
   ImpactChainSimulation
 } from '../types/batch3';
-import { IkosaPillar } from '../types/intelligence';
+import { IkosaPillar } from './intelligence';
 
 export const Segment14KnowledgeGraphView: React.FC = () => {
   const [selectedPillar, setSelectedPillar] = useState<string>('all');

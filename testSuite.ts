@@ -25,7 +25,7 @@ import {
   BENCHMARK_SKILLS_MATCHING_SCENARIOS,
   BENCHMARK_EDUCATIONAL_ACCESS,
   BENCHMARK_HISTORICAL_TIME_SERIES
-} from '../data/batch3Data';
+} from './batch3Data';
 import {
   BENCHMARK_SCENARIOS,
   BENCHMARK_SIMULATION_RESULTS,
@@ -39,7 +39,7 @@ import {
   BENCHMARK_FIVE_DIMENSIONAL_IMPACTS,
   BENCHMARK_FAILED_INTERVENTIONS,
   BENCHMARK_BATCH4_SYNERGIES
-} from '../data/batch4Data';
+} from './batch4Data';
 
 export interface TestResultItem {
   id: string;

@@ -11,7 +11,7 @@ import {
   BENCHMARK_VALIDATION_WORKFLOW,
   BENCHMARK_REPRODUCIBILITY_RECORDS,
   BENCHMARK_UNCERTAINTY_MODELS
-} from '../data/batch1Data';
+} from './batch1Data';
 import { ScientificValidationStep, ScientificReproducibilityRecord } from '../types/batch1';
 import {
   ShieldCheck,

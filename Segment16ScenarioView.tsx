@@ -25,7 +25,7 @@ import {
   Info,
   Maximize2
 } from 'lucide-react';
-import { BENCHMARK_SCENARIOS } from '../data/batch4Data';
+import { BENCHMARK_SCENARIOS } from './batch4Data';
 import { ScenarioCategory, ScenarioParameterDefinition, ScenarioSimulationResult } from '../types/batch4';
 
 export const Segment16ScenarioView: React.FC = () => {

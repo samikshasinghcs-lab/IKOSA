@@ -14,7 +14,7 @@ import {
   BENCHMARK_GRID_INFRASTRUCTURE,
   BENCHMARK_EMERGING_ENERGY,
   BENCHMARK_BATCH2_SYNERGIES
-} from '../data/batch2Data';
+} from './batch2Data';
 import {
   Zap,
   Activity,

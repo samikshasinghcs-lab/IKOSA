@@ -15,7 +15,7 @@ import {
   BENCHMARK_ENVIRONMENTAL_HEALTH,
   BENCHMARK_VETERINARY_ZOONOTIC,
   BENCHMARK_BATCH2_SYNERGIES
-} from '../data/batch2Data';
+} from './batch2Data';
 import {
   HeartPulse,
   Activity,

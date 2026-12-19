@@ -2,8 +2,8 @@
  * IKOSA — Procedural 3D Scene Builders (Three.js)
  *
  * Builds a unique, living 3D scene for every element in the platform:
- * - 'ocean-studio': Deep teal swirling liquid-ink plume + rising glass bubbles (hero reference)
- * - 'water': Animated wave ocean surface, rising bubbles, underwater light shafts, glass hydro-sphere
+ * - 'earth-home': Pretty animated Earth with realistic stylized continents, night city lights, drifting clouds, glowing atmosphere halo, stars & orbital arcs
+ * - 'water': Deep teal swirling liquid-ink plume + rising glass bubbles + shimmering ocean ripples (transferred from studio hero)
  * - 'forest': Multi-part swaying pine/broadleaf trees, mossy clearing, sunbeams, floating spores
  * - 'climate': Shaded atmosphere globe, drifting cloud ribbons, swirling wind streams
  * - 'wildlife': Articulated gliding manta/bird silhouettes swooping above sea-stack spires
@@ -76,69 +76,326 @@ function createGlowTexture(innerHex: string, outerHex = 'rgba(0,0,0,0)'): THREE.
   return tex;
 }
 
-/** Generate a procedural stylized Earth continent albedo map for the globe/geography scenes. */
-function createEarthTexture(): THREE.CanvasTexture {
-  const w = 512;
-  const h = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    const oceanGrad = ctx.createLinearGradient(0, 0, 0, h);
-    oceanGrad.addColorStop(0, '#0b4f6c');
-    oceanGrad.addColorStop(0.5, '#073b56');
-    oceanGrad.addColorStop(1, '#052940');
-    ctx.fillStyle = oceanGrad;
-    ctx.fillRect(0, 0, w, h);
+/** Convert lon/lat degrees to equirectangular canvas pixels. */
+function lonLatToXY(lon: number, lat: number, w: number, h: number): [number, number] {
+  return [((lon + 180) / 360) * w, ((90 - lat) / 180) * h];
+}
 
-    // Subtle lat/long grid
-    ctx.strokeStyle = 'rgba(94, 234, 212, 0.14)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x <= w; x += 32) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
-    }
-    for (let y = 0; y <= h; y += 32) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
+/** Realistic stylized world continent polygons in [lon, lat] degrees. */
+const WORLD_CONTINENTS: { name: string; biome: 'north' | 'south' | 'europe' | 'africa' | 'asia' | 'aus' | 'ice'; pts: [number, number][] }[] = [
+  {
+    name: 'north-america',
+    biome: 'north',
+    pts: [
+      [-168, 66], [-152, 70], [-130, 70], [-108, 68], [-86, 68], [-74, 58], [-62, 52],
+      [-55, 47], [-66, 44], [-72, 40], [-77, 35], [-81, 25], [-84, 30], [-92, 29],
+      [-97, 25], [-95, 19], [-88, 21], [-83, 10], [-78, 8], [-84, 8], [-92, 14],
+      [-104, 19], [-112, 26], [-118, 33], [-125, 42], [-130, 52], [-142, 60], [-162, 58]
+    ]
+  },
+  {
+    name: 'greenland',
+    biome: 'ice',
+    pts: [[-54, 60], [-42, 61], [-22, 70], [-18, 80], [-36, 83], [-58, 80], [-68, 72], [-56, 66]]
+  },
+  {
+    name: 'south-america',
+    biome: 'south',
+    pts: [
+      [-79, 10], [-68, 12], [-58, 7], [-49, 0], [-35, -7], [-38, -16], [-43, -24],
+      [-52, -33], [-62, -40], [-66, -48], [-68, -55], [-74, -52], [-73, -38], [-71, -22],
+      [-80, -6], [-80, 3]
+    ]
+  },
+  {
+    name: 'europe',
+    biome: 'europe',
+    pts: [
+      [-9, 37], [-9, 43], [-2, 44], [-4, 49], [2, 51], [8, 55], [10, 58], [5, 62],
+      [14, 68], [28, 71], [44, 68], [52, 64], [48, 56], [42, 46], [30, 46], [26, 40],
+      [22, 37], [16, 40], [12, 44], [6, 43], [1, 41], [-5, 36]
+    ]
+  },
+  {
+    name: 'uk',
+    biome: 'europe',
+    pts: [[-6, 50], [2, 51], [1, 55], [-3, 58], [-6, 57], [-7, 53]]
+  },
+  {
+    name: 'africa',
+    biome: 'africa',
+    pts: [
+      [-17, 15], [-16, 22], [-10, 31], [-4, 35], [10, 37], [20, 32], [32, 31],
+      [38, 22], [44, 12], [51, 11], [46, 2], [40, -10], [36, -22], [28, -33],
+      [18, -34], [14, -22], [11, -6], [8, 4], [-2, 5], [-12, 8]
+    ]
+  },
+  {
+    name: 'madagascar',
+    biome: 'africa',
+    pts: [[44, -25], [47, -25], [50, -15], [48, -12], [44, -18]]
+  },
+  {
+    name: 'asia',
+    biome: 'asia',
+    pts: [
+      [28, 41], [35, 37], [46, 30], [56, 22], [60, 25], [68, 24], [74, 14], [77, 8],
+      [84, 18], [92, 22], [99, 14], [103, 2], [108, 12], [110, 22], [122, 26], [122, 34],
+      [129, 36], [134, 44], [142, 54], [160, 62], [176, 66], [170, 72], [140, 73], [108, 75],
+      [78, 72], [52, 68], [42, 60], [40, 48], [32, 46]
+    ]
+  },
+  {
+    name: 'japan',
+    biome: 'asia',
+    pts: [[130, 31], [134, 34], [140, 36], [142, 41], [144, 44], [139, 41], [135, 36], [130, 33]]
+  },
+  {
+    name: 'indonesia',
+    biome: 'asia',
+    pts: [[96, 4], [105, -6], [118, -8], [126, -6], [122, 0], [108, 2], [98, 5]]
+  },
+  {
+    name: 'australia',
+    biome: 'aus',
+    pts: [
+      [114, -22], [122, -16], [132, -12], [142, -11], [149, -20], [153, -28],
+      [150, -37], [140, -38], [130, -32], [115, -34], [113, -26]
+    ]
+  },
+  {
+    name: 'newzealand',
+    biome: 'aus',
+    pts: [[167, -46], [172, -42], [178, -37], [175, -35], [171, -40], [166, -45]]
+  },
+  {
+    name: 'antarctica',
+    biome: 'ice',
+    pts: [
+      [-180, -76], [-140, -73], [-90, -72], [-56, -65], [-30, -72], [10, -70],
+      [55, -68], [100, -68], [145, -70], [180, -74], [180, -90], [-180, -90]
+    ]
+  }
+];
 
-    // Stylized smooth landmass clusters
-    const rand = mulberry32(4207);
-    const continents = [
-      { cx: 110, cy: 86, rx: 46, ry: 34 },
-      { cx: 145, cy: 162, rx: 28, ry: 42 },
-      { cx: 256, cy: 76, rx: 44, ry: 24 },
-      { cx: 268, cy: 138, rx: 32, ry: 42 },
-      { cx: 356, cy: 90, rx: 72, ry: 36 },
-      { cx: 416, cy: 180, rx: 32, ry: 20 }
-    ];
-    for (const c of continents) {
-      for (let i = 0; i < 14; i++) {
-        const x = c.cx + (rand() - 0.5) * c.rx * 1.4;
-        const y = c.cy + (rand() - 0.5) * c.ry * 1.3;
-        const r = 10 + rand() * 20;
-        const g = ctx.createRadialGradient(x, y, 1, x, y, r);
-        g.addColorStop(0, 'rgba(52, 211, 153, 0.92)');
-        g.addColorStop(0.6, 'rgba(16, 185, 129, 0.85)');
-        g.addColorStop(1, 'rgba(6, 95, 70, 0.0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fill();
+function drawContinentPath(ctx: CanvasRenderingContext2D, pts: [number, number][], w: number, h: number): void {
+  if (pts.length === 0) return;
+  ctx.beginPath();
+  const [fx, fy] = lonLatToXY(pts[0][0], pts[0][1], w, h);
+  ctx.moveTo(fx, fy);
+  for (let i = 1; i < pts.length; i++) {
+    const [x, y] = lonLatToXY(pts[i][0], pts[i][1], w, h);
+    const [px, py] = lonLatToXY(pts[i - 1][0], pts[i - 1][1], w, h);
+    ctx.quadraticCurveTo(px, py, (px + x) * 0.5, (py + y) * 0.5);
+  }
+  ctx.closePath();
+}
+
+/** Generate high-detail procedural Earth albedo, ocean mask, night city lights, and swirling clouds. */
+function createPrettyEarthMaps(isSoftwareGl: boolean): {
+  albedo: THREE.CanvasTexture;
+  oceanMask: THREE.CanvasTexture;
+  nightLights: THREE.CanvasTexture;
+  clouds: THREE.CanvasTexture;
+} {
+  const w = isSoftwareGl ? 512 : 1024;
+  const h = isSoftwareGl ? 256 : 512;
+  const rand = mulberry32(2026);
+
+  // 1. Albedo + Ocean Mask
+  const aCanvas = document.createElement('canvas');
+  aCanvas.width = w;
+  aCanvas.height = h;
+  const aCtx = aCanvas.getContext('2d')!;
+
+  const mCanvas = document.createElement('canvas');
+  mCanvas.width = w;
+  mCanvas.height = h;
+  const mCtx = mCanvas.getContext('2d')!;
+
+  const oceanGrad = aCtx.createLinearGradient(0, 0, 0, h);
+  oceanGrad.addColorStop(0.0, '#104970');
+  oceanGrad.addColorStop(0.22, '#09436e');
+  oceanGrad.addColorStop(0.5, '#075882');
+  oceanGrad.addColorStop(0.78, '#083f69');
+  oceanGrad.addColorStop(1.0, '#0f3f66');
+  aCtx.fillStyle = oceanGrad;
+  aCtx.fillRect(0, 0, w, h);
+
+  // Subtle bathymetric teal swirls in the oceans
+  for (let i = 0; i < 45; i++) {
+    const cx = rand() * w;
+    const cy = h * (0.14 + rand() * 0.72);
+    const r = (18 + rand() * 48) * (w / 512);
+    const g = aCtx.createRadialGradient(cx, cy, 1, cx, cy, r);
+    g.addColorStop(0, 'rgba(34, 211, 238, 0.14)');
+    g.addColorStop(1, 'rgba(7, 59, 86, 0)');
+    aCtx.fillStyle = g;
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    aCtx.fill();
+  }
+
+  // White = ocean (for glossy sunlight glint), Black = land (matte)
+  mCtx.fillStyle = '#ffffff';
+  mCtx.fillRect(0, 0, w, h);
+
+  for (const c of WORLD_CONTINENTS) {
+    // Shallow glowing turquoise continental shelf halo
+    drawContinentPath(aCtx, c.pts, w, h);
+    aCtx.save();
+    aCtx.strokeStyle = c.biome === 'ice' ? 'rgba(186,230,253,0.45)' : 'rgba(56, 189, 248, 0.42)';
+    aCtx.lineWidth = (c.biome === 'ice' ? 4 : 7) * (w / 512);
+    aCtx.lineJoin = 'round';
+    aCtx.stroke();
+    aCtx.restore();
+
+    // Base continent biome gradient
+    drawContinentPath(aCtx, c.pts, w, h);
+    const grad = aCtx.createLinearGradient(0, h * 0.1, 0, h * 0.9);
+    if (c.biome === 'ice') {
+      grad.addColorStop(0, '#eef7fc');
+      grad.addColorStop(1, '#cbe4f5');
+    } else if (c.biome === 'africa' || c.biome === 'aus') {
+      grad.addColorStop(0, '#c8a96e');
+      grad.addColorStop(0.4, '#248f5a');
+      grad.addColorStop(0.75, '#b89452');
+      grad.addColorStop(1, '#3b8c58');
+    } else if (c.biome === 'south') {
+      grad.addColorStop(0, '#10995c');
+      grad.addColorStop(0.45, '#198754');
+      grad.addColorStop(0.82, '#5a9454');
+      grad.addColorStop(1, '#8fb0a4');
+    } else if (c.biome === 'asia') {
+      grad.addColorStop(0, '#5a8f6a');
+      grad.addColorStop(0.35, '#2b8a5c');
+      grad.addColorStop(0.65, '#c2a367');
+      grad.addColorStop(1, '#189660');
+    } else {
+      grad.addColorStop(0, '#7baea0');
+      grad.addColorStop(0.35, '#2f9660');
+      grad.addColorStop(0.75, '#207a52');
+      grad.addColorStop(1, '#79a867');
+    }
+    aCtx.fillStyle = grad;
+    aCtx.fill();
+
+    // Clip to add painterly biome texture (rainforests, warm highlands, desert glow)
+    aCtx.save();
+    drawContinentPath(aCtx, c.pts, w, h);
+    aCtx.clip();
+    for (let j = 0; j < 26; j++) {
+      const px = rand() * w;
+      const py = rand() * h;
+      const pr = (8 + rand() * 24) * (w / 512);
+      const pg = aCtx.createRadialGradient(px, py, 1, px, py, pr);
+      if (c.biome === 'ice') {
+        pg.addColorStop(0, 'rgba(255,255,255,0.45)');
+      } else if (j % 3 === 0) {
+        pg.addColorStop(0, 'rgba(214, 182, 114, 0.35)');
+      } else if (j % 3 === 1) {
+        pg.addColorStop(0, 'rgba(16, 185, 129, 0.38)');
+      } else {
+        pg.addColorStop(0, 'rgba(6, 95, 70, 0.32)');
       }
+      pg.addColorStop(1, 'rgba(0,0,0,0)');
+      aCtx.fillStyle = pg;
+      aCtx.beginPath();
+      aCtx.arc(px, py, pr, 0, Math.PI * 2);
+      aCtx.fill();
+    }
+    aCtx.restore();
+
+    // Mark land as non-reflective in oceanMask
+    drawContinentPath(mCtx, c.pts, w, h);
+    mCtx.fillStyle = '#000000';
+    mCtx.fill();
+  }
+
+  // 2. Warm golden night-side city lights
+  const nCanvas = document.createElement('canvas');
+  nCanvas.width = w;
+  nCanvas.height = h;
+  const nCtx = nCanvas.getContext('2d')!;
+  nCtx.fillStyle = '#000000';
+  nCtx.fillRect(0, 0, w, h);
+
+  const cityHubs: [number, number, number][] = [
+    [-74, 41, 14], [-88, 41, 10], [-118, 34, 12], [-96, 32, 9],
+    [-46, -23, 10], [-58, -34, 8], [0, 51, 12], [8, 49, 14],
+    [14, 42, 10], [31, 30, 12], [3, 7, 7], [28, -26, 7],
+    [72, 19, 14], [77, 28, 15], [88, 22, 12], [114, 22, 16],
+    [121, 31, 15], [116, 40, 14], [139, 36, 14], [103, 1, 8],
+    [151, -33, 8]
+  ];
+  for (const [lon, lat, spread] of cityHubs) {
+    const [hx, hy] = lonLatToXY(lon, lat, w, h);
+    const s = spread * (w / 512);
+    const glow = nCtx.createRadialGradient(hx, hy, 0.5, hx, hy, s);
+    glow.addColorStop(0, 'rgba(255, 214, 130, 0.95)');
+    glow.addColorStop(0.45, 'rgba(251, 172, 74, 0.42)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    nCtx.fillStyle = glow;
+    nCtx.beginPath();
+    nCtx.arc(hx, hy, s, 0, Math.PI * 2);
+    nCtx.fill();
+
+    for (let k = 0; k < 14; k++) {
+      const dx = (rand() - 0.5) * s * 2.1;
+      const dy = (rand() - 0.5) * s * 1.6;
+      const dr = (0.7 + rand() * 1.6) * (w / 512);
+      nCtx.fillStyle = k % 3 === 0 ? '#fef3c7' : '#fbbf24';
+      nCtx.beginPath();
+      nCtx.arc(hx + dx, hy + dy, dr, 0, Math.PI * 2);
+      nCtx.fill();
     }
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  return tex;
+
+  // 3. Delicate organic wispy cloud clusters (avoiding heavy horizontal streaks)
+  const cCanvas = document.createElement('canvas');
+  cCanvas.width = w;
+  cCanvas.height = h;
+  const cCtx = cCanvas.getContext('2d')!;
+  cCtx.clearRect(0, 0, w, h);
+  for (let i = 0; i < 140; i++) {
+    const cx = rand() * w;
+    const cy = h * (0.08 + rand() * 0.84);
+    const rx = (10 + rand() * 28) * (w / 512);
+    const ry = (5 + rand() * 14) * (h / 256);
+    cCtx.save();
+    cCtx.translate(cx, cy);
+    cCtx.rotate((rand() - 0.5) * 1.1);
+    const cg = cCtx.createRadialGradient(0, 0, 1, 0, 0, rx);
+    cg.addColorStop(0, `rgba(255,255,255,${0.2 + rand() * 0.24})`);
+    cg.addColorStop(0.55, `rgba(224,242,254,${0.08 + rand() * 0.1})`);
+    cg.addColorStop(1, 'rgba(255,255,255,0)');
+    cCtx.scale(1, ry / rx);
+    cCtx.fillStyle = cg;
+    cCtx.beginPath();
+    cCtx.arc(0, 0, rx, 0, Math.PI * 2);
+    cCtx.fill();
+    cCtx.restore();
+  }
+
+  const finalize = (cv: HTMLCanvasElement, srgb: boolean) => {
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    return tex;
+  };
+
+  return {
+    albedo: finalize(aCanvas, true),
+    oceanMask: finalize(mCanvas, false),
+    nightLights: finalize(nCanvas, true),
+    clouds: finalize(cCanvas, true)
+  };
+}
+
+/** Generate a soft stylized Earth texture for secondary globe scenes (climate/geography). */
+function createEarthTexture(): THREE.CanvasTexture {
+  return createPrettyEarthMaps(true).albedo;
 }
 
 /** Add balanced warm/cool 3-point lighting rig (<= 1 shadow caster). */
@@ -391,23 +648,216 @@ export function buildElementScene(
   let onUpdate: (elapsed: number, dt: number, px: number, py: number) => void = () => {};
 
   switch (sceneId) {
-    /* 1. HERO: World's Creative Studio Ocean Plume + Glass Bubbles */
-    case 'ocean-studio': {
+    /* 1. HOMEPAGE HERO: Pretty Animated Earth with Atmosphere Halo, Clouds, City Lights & Stars */
+    case 'earth-home': {
+      backgroundHex = 0x020b18;
+      fogHex = 0x020b18;
+      fogDensity = 0.012;
+      cameraPosition.set(-0.35, 0.38, 8.6);
+      cameraTarget.set(0.35, 0.0, 0);
+
+      // Soft cosmic nebula backdrop glows behind Earth
+      root.add(createGlowBackdrop(1.35, 0.35, -7.8, 22, 'rgba(14, 165, 233, 0.36)', 'rgba(8, 51, 92, 0.16)'));
+      root.add(createGlowBackdrop(-3.4, -1.6, -8.8, 18, 'rgba(20, 184, 166, 0.16)', 'rgba(2, 20, 44, 0.05)'));
+
+      // Multi-layered twinkling cosmic starfield
+      const starFieldFar = createParticleField(isSoftwareGl ? 220 : 420, 34, 24, 16, 0xe0f2fe, 0.095, 901);
+      starFieldFar.points.position.z = -6;
+      root.add(starFieldFar.points);
+      const starFieldWarm = createParticleField(isSoftwareGl ? 80 : 150, 30, 20, 12, 0xfef3c7, 0.12, 902);
+      starFieldWarm.points.position.z = -4.5;
+      root.add(starFieldWarm.points);
+
+      const earthGroup = new THREE.Group();
+      earthGroup.position.set(1.25, 0.0, 0);
+      earthGroup.rotation.z = 0.22; // Realistic ~23° axial tilt
+      root.add(earthGroup);
+
+      const maps = createPrettyEarthMaps(isSoftwareGl);
+      const sunDir = new THREE.Vector3(0.58, 0.36, 0.72).normalize();
+
+      // Custom day/night Earth shader with specular ocean glints, twilight terminator & golden city lights
+      const earthMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uAlbedo: { value: maps.albedo },
+          uOceanMask: { value: maps.oceanMask },
+          uNightLights: { value: maps.nightLights },
+          uSunDir: { value: sunDir }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vWorldNormal;
+          varying vec3 vWorldPos;
+          void main() {
+            vUv = uv;
+            vec4 worldPos = modelMatrix * vec4(position, 1.0);
+            vWorldPos = worldPos.xyz;
+            vWorldNormal = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uAlbedo;
+          uniform sampler2D uOceanMask;
+          uniform sampler2D uNightLights;
+          uniform vec3 uSunDir;
+          varying vec2 vUv;
+          varying vec3 vWorldNormal;
+          varying vec3 vWorldPos;
+          void main() {
+            vec3 N = normalize(vWorldNormal);
+            vec3 V = normalize(cameraPosition - vWorldPos);
+            vec3 L = normalize(uSunDir);
+
+            vec3 albedo = texture2D(uAlbedo, vUv).rgb;
+            float ocean = texture2D(uOceanMask, vUv).r;
+            vec3 lights = texture2D(uNightLights, vUv).rgb;
+
+            float ndotl = dot(N, L);
+            float dayFactor = smoothstep(-0.34, 0.26, ndotl);
+            float nightFactor = 1.0 - smoothstep(-0.38, 0.06, ndotl);
+
+            // Soft ocean sun glint
+            vec3 H = normalize(L + V);
+            float spec = pow(max(dot(N, H), 0.0), 36.0) * ocean * max(ndotl, 0.0);
+
+            // Subtle warm-cyan twilight terminator band
+            float twilight = exp(-pow((ndotl + 0.04) * 5.8, 2.0));
+            vec3 twilightColor = vec3(0.22, 0.72, 1.0) * twilight * 0.24;
+
+            // Inner atmospheric Fresnel scatter (hugging the planet rim softly)
+            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+            vec3 atmoRim = vec3(0.32, 0.82, 1.0) * fresnel * (0.42 + 0.58 * dayFactor) * 0.92;
+
+            vec3 dayCol = albedo * (0.42 + 0.98 * max(ndotl, 0.0)) + vec3(0.84, 0.96, 1.0) * spec * 0.55;
+            vec3 nightCol = albedo * 0.16 + lights * 1.4 * nightFactor;
+
+            vec3 finalCol = mix(nightCol, dayCol, dayFactor) + twilightColor + atmoRim;
+            gl_FragColor = vec4(finalCol, 1.0);
+          }
+        `
+      });
+
+      const earthMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(2.1, isSoftwareGl ? 36 : 64, isSoftwareGl ? 28 : 48),
+        earthMat
+      );
+      earthGroup.add(earthMesh);
+
+      // Soft wispy cloud sphere rotating slightly faster than the surface
+      const cloudMat = new THREE.MeshBasicMaterial({
+        map: maps.clouds,
+        transparent: true,
+        opacity: 0.52,
+        depthWrite: false
+      });
+      const cloudMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(2.15, isSoftwareGl ? 32 : 56, isSoftwareGl ? 24 : 40),
+        cloudMat
+      );
+      earthGroup.add(cloudMesh);
+
+      // Silky BackSide atmospheric glow (0.0 exactly at outer sphere edge — zero hard ring cutout!)
+      const haloMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uSunDir: { value: sunDir }
+        },
+        vertexShader: `
+          varying vec3 vNormalWorld;
+          varying vec3 vViewDir;
+          void main() {
+            vec4 worldPos = modelMatrix * vec4(position, 1.0);
+            vNormalWorld = normalize(mat3(modelMatrix) * normal);
+            vViewDir = normalize(cameraPosition - worldPos.xyz);
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uSunDir;
+          varying vec3 vNormalWorld;
+          varying vec3 vViewDir;
+          void main() {
+            // On BackSide, dot(N, V) is 0 at the outer silhouette and -1 behind Earth's center.
+            float inward = clamp(-dot(normalize(vNormalWorld), normalize(vViewDir)), 0.0, 1.0);
+            float glow = pow(inward, 3.6);
+            float sunSide = 0.58 + 0.42 * clamp(dot(normalize(vNormalWorld), -uSunDir), -0.25, 1.0);
+            vec3 glowCol = mix(vec3(0.06, 0.52, 0.96), vec3(0.42, 0.92, 1.0), glow);
+            gl_FragColor = vec4(glowCol * glow * sunSide * 1.15, glow * 0.85);
+          }
+        `,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false
+      });
+      const haloMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(2.72, isSoftwareGl ? 28 : 48, isSoftwareGl ? 22 : 36),
+        haloMat
+      );
+      earthGroup.add(haloMesh);
+
+      // Delicate tilted orbital arcs & gliding tiny luminous beacons
+      const orbitDefs = [
+        { rx: 0.48, ry: 0.2, rz: 0.35, r: 2.68, color: 0x38bdf8, speed: 0.52 },
+        { rx: -0.62, ry: 0.8, rz: -0.2, r: 2.95, color: 0x5eead4, speed: -0.38 },
+        { rx: 1.05, ry: -0.3, rz: 0.12, r: 3.18, color: 0xfde68a, speed: 0.29 }
+      ];
+      const satGroups: { orb: THREE.Mesh; radius: number; speed: number; phase: number; parent: THREE.Group }[] = [];
+      orbitDefs.forEach((od, i) => {
+        const ringGroup = new THREE.Group();
+        ringGroup.rotation.set(od.rx, od.ry, od.rz);
+        earthGroup.add(ringGroup);
+
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(od.r, 0.01, 6, 96),
+          new THREE.MeshBasicMaterial({ color: od.color, transparent: true, opacity: 0.24 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ringGroup.add(ring);
+
+        const orb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.055, 12, 10),
+          new THREE.MeshBasicMaterial({ color: od.color })
+        );
+        ringGroup.add(orb);
+        satGroups.push({ orb, radius: od.r, speed: od.speed, phase: i * 2.1, parent: ringGroup });
+      });
+
+      onUpdate = (elapsed, _dt, px, py) => {
+        // Negative offset frames Africa, Europe, Atlantic, and South America vibrantly right on first paint
+        earthMesh.rotation.y = elapsed * 0.09 - 1.35;
+        cloudMesh.rotation.y = elapsed * 0.12 - 0.85;
+        earthGroup.rotation.y = px * 0.2;
+        earthGroup.rotation.x = py * 0.1;
+        earthGroup.position.y = Math.sin(elapsed * 0.45) * 0.05;
+
+        for (const s of satGroups) {
+          const ang = elapsed * s.speed + s.phase;
+          s.orb.position.set(Math.cos(ang) * s.radius, 0, Math.sin(ang) * s.radius);
+        }
+        starFieldFar.update(elapsed * 0.15);
+        starFieldWarm.update(elapsed * 0.2);
+      };
+      break;
+    }
+
+    /* 2. WATER INTELLIGENCE: Full Swirling Teal Ink Plume, Glossy Glass Bubbles & Shimmering Waves */
+    case 'water': {
       backgroundHex = 0x024452;
       fogHex = 0x023846;
-      fogDensity = 0.036;
-      cameraPosition.set(-0.5, 0.3, 8.2);
-      cameraTarget.set(0.35, 0, 0);
+      fogDensity = 0.032;
+      cameraPosition.set(-0.4, 0.35, 8.2);
+      cameraTarget.set(0.35, 0.0, 0);
 
       addStudioLights(root, 0x99f6e4, 2.4, 0x2dd4bf, 0x022c2b, 0x06b6d4, isSoftwareGl);
 
-      // Luminous turquoise ocean glow directly behind the ink plume (matching reference screenshot)
-      root.add(createGlowBackdrop(0.8, 1.3, -4.5, 19, 'rgba(20, 224, 200, 0.62)', 'rgba(6, 148, 136, 0.24)'));
-      root.add(createGlowBackdrop(-3.5, -1.8, -5.2, 16, 'rgba(2, 108, 138, 0.35)', 'rgba(2, 60, 82, 0.08)'));
+      // Luminous turquoise ocean glow directly behind the ink plume (transferred from the hero)
+      root.add(createGlowBackdrop(0.8, 1.3, -4.5, 22, 'rgba(20, 224, 200, 0.65)', 'rgba(6, 148, 136, 0.26)'));
+      root.add(createGlowBackdrop(-3.5, -1.8, -5.2, 18, 'rgba(2, 108, 138, 0.38)', 'rgba(2, 60, 82, 0.09)'));
 
       // Sculptural swirling liquid-ink plume (right-center, lush glowing aqua-teal)
       const plumeGroup = new THREE.Group();
-      plumeGroup.position.set(1.25, 0, -0.4);
+      plumeGroup.position.set(1.15, 0.1, -0.35);
       root.add(plumeGroup);
 
       const plumeMat = new THREE.ShaderMaterial({
@@ -426,11 +876,11 @@ export function buildElementScene(
             vec3 p = position;
             float n1 = sin(p.y * 2.1 + uTime * 0.85) * cos(p.x * 2.6 - uTime * 0.6);
             float n2 = sin(p.z * 3.8 + p.y * 3.4 - uTime * 1.15) * cos(p.x * 4.2 + uTime * 0.7);
-            float billow = n1 * 0.32 + n2 * 0.2;
-            float curl = sin(p.y * 1.3 + uTime * 0.75) * 0.24;
+            float billow = n1 * 0.3 + n2 * 0.18;
+            float curl = sin(p.y * 1.3 + uTime * 0.75) * 0.22;
             p += normal * billow;
             p.x += curl;
-            p.z += cos(p.y * 1.15 - uTime * 0.65) * 0.18;
+            p.z += cos(p.y * 1.15 - uTime * 0.65) * 0.16;
             vNoise = clamp(0.5 + n1 * 0.38 + n2 * 0.32, 0.0, 1.0);
             vec4 mv = modelViewMatrix * vec4(p, 1.0);
             vViewPos = -mv.xyz;
@@ -451,7 +901,7 @@ export function buildElementScene(
             float ndotv = abs(dot(N, V));
             float fresnel = pow(1.0 - ndotv, 1.85);
             vec3 col = mix(uColorDeep, uColorMid, vNoise);
-            col = mix(col, uColorBright, clamp(fresnel * 0.7 + vNoise * 0.28, 0.0, 1.0));
+            col = mix(col, uColorBright, clamp(fresnel * 0.72 + vNoise * 0.28, 0.0, 1.0));
             float alpha = clamp(0.45 + vNoise * 0.42 + fresnel * 0.3, 0.0, 0.94);
             gl_FragColor = vec4(col, alpha);
           }
@@ -461,14 +911,14 @@ export function buildElementScene(
       });
 
       const plumeDefs = [
-        { y: -2.4, r: 0.68, sx: 0.95, sy: 1.25, sz: 0.85 },
-        { y: -1.3, r: 1.02, sx: 1.08, sy: 1.15, sz: 0.92 },
-        { y: -0.15, r: 1.26, sx: 1.18, sy: 1.12, sz: 1.02 },
-        { y: 1.0, r: 1.15, sx: 1.16, sy: 1.2, sz: 0.9 },
-        { y: 2.15, r: 0.9, sx: 1.02, sy: 1.25, sz: 0.86 },
-        { y: 3.15, r: 0.62, sx: 0.92, sy: 1.35, sz: 0.78 },
-        { x: -0.65, y: 0.35, r: 0.68, sx: 1.0, sy: 1.15, sz: 0.85 },
-        { x: 0.72, y: 1.35, r: 0.62, sx: 1.05, sy: 1.2, sz: 0.82 }
+        { y: -2.4, r: 0.72, sx: 0.98, sy: 1.25, sz: 0.88 },
+        { y: -1.3, r: 1.06, sx: 1.08, sy: 1.15, sz: 0.92 },
+        { y: -0.15, r: 1.32, sx: 1.18, sy: 1.12, sz: 1.02 },
+        { y: 1.0, r: 1.18, sx: 1.16, sy: 1.2, sz: 0.9 },
+        { y: 2.15, r: 0.92, sx: 1.02, sy: 1.25, sz: 0.86 },
+        { y: 3.15, r: 0.65, sx: 0.92, sy: 1.35, sz: 0.78 },
+        { x: -0.68, y: 0.35, r: 0.7, sx: 1.0, sy: 1.15, sz: 0.85 },
+        { x: 0.75, y: 1.35, r: 0.65, sx: 1.05, sy: 1.2, sz: 0.82 }
       ];
       const lobeDetail = isSoftwareGl ? 3 : 4;
       const lobeMeshes: THREE.Mesh[] = [];
@@ -483,8 +933,8 @@ export function buildElementScene(
       // Fine delicate glowing aqua filament wisps
       for (let i = 0; i < 4; i++) {
         const pts: THREE.Vector3[] = [];
-        for (let t = 0; t <= 28; t++) {
-          const u = t / 28;
+        for (let t = 0; t <= 32; t++) {
+          const u = t / 32;
           const ang = u * Math.PI * 3.2 + (i * Math.PI * 2) / 4;
           const rad = 0.75 + Math.sin(u * Math.PI) * 1.15;
           pts.push(new THREE.Vector3(Math.cos(ang) * rad, (u - 0.5) * 6.8, Math.sin(ang) * rad * 0.65));
@@ -492,20 +942,46 @@ export function buildElementScene(
         const curve = new THREE.CatmullRomCurve3(pts);
         plumeGroup.add(
           new THREE.Mesh(
-            new THREE.TubeGeometry(curve, 56, 0.02, 6, false),
+            new THREE.TubeGeometry(curve, 64, 0.018, 6, false),
             new THREE.MeshBasicMaterial({
               color: 0x7efce8,
               transparent: true,
-              opacity: 0.42
+              opacity: 0.38
             })
           )
         );
       }
 
-      const bubbles = createRisingBubbles(isSoftwareGl ? 34 : 56, 13, 10, 6, 0x5eead4, isSoftwareGl, 19);
+      // Subtle rippling water surface far beneath the plume
+      const wSeg = isSoftwareGl ? 28 : 42;
+      const waterGeo = new THREE.PlaneGeometry(28, 18, wSeg, wSeg);
+      waterGeo.rotateX(-Math.PI / 2);
+      const waterPos = waterGeo.getAttribute('position') as THREE.BufferAttribute;
+      const baseWaterXZ = new Float32Array(waterPos.count * 2);
+      for (let i = 0; i < waterPos.count; i++) {
+        baseWaterXZ[i * 2] = waterPos.getX(i);
+        baseWaterXZ[i * 2 + 1] = waterPos.getZ(i);
+      }
+      const oceanFloor = new THREE.Mesh(
+        waterGeo,
+        new THREE.MeshStandardMaterial({
+          color: 0x056b7e,
+          emissive: 0x033c4f,
+          emissiveIntensity: 0.65,
+          roughness: 0.2,
+          metalness: 0.25,
+          envMapIntensity: 0.4,
+          transparent: true,
+          opacity: 0.55
+        })
+      );
+      oceanFloor.position.y = -3.35;
+      root.add(oceanFloor);
+
+      const bubbles = createRisingBubbles(isSoftwareGl ? 38 : 64, 14, 10.5, 6, 0x5eead4, isSoftwareGl, 19);
       root.add(bubbles.mesh);
 
-      const dust = createParticleField(150, 14, 9, 7, 0x99f6e4, 0.11, 23);
+      const dust = createParticleField(160, 15, 9.5, 7, 0x99f6e4, 0.11, 23);
       root.add(dust.points);
 
       onUpdate = (elapsed, _dt, px, py) => {
@@ -516,144 +992,19 @@ export function buildElementScene(
           m.rotation.y = elapsed * (0.16 + i * 0.025);
           m.position.x = (plumeDefs[i].x ?? 0) + Math.sin(elapsed * 0.65 + i * 0.9) * 0.14;
         });
-        bubbles.update(elapsed);
-        dust.update(elapsed);
-      };
-      break;
-    }
-
-    /* 2. WATER: Deep Aqua Undulating Ocean Waves, Glossy Teardrop & Fresnel Bubbles */
-    case 'water': {
-      backgroundHex = 0x023142;
-      fogHex = 0x022a3a;
-      fogDensity = 0.05;
-      cameraPosition.set(0, 2.2, 8.2);
-      cameraTarget.set(0.3, -0.25, 0);
-
-      addStudioLights(root, 0x99f6e4, 2.0, 0x06b6d4, 0x021d2b, 0x2dd4bf, isSoftwareGl);
-      root.add(createGlowBackdrop(1.4, 2.0, -5.5, 18, 'rgba(34, 211, 238, 0.48)', 'rgba(8, 145, 178, 0.15)'));
-
-      const wSeg = isSoftwareGl ? 34 : 56;
-      const waterGeo = new THREE.PlaneGeometry(24, 18, wSeg, wSeg);
-      waterGeo.rotateX(-Math.PI / 2);
-      const waterPos = waterGeo.getAttribute('position') as THREE.BufferAttribute;
-      const baseWaterXZ = new Float32Array(waterPos.count * 2);
-      for (let i = 0; i < waterPos.count; i++) {
-        baseWaterXZ[i * 2] = waterPos.getX(i);
-        baseWaterXZ[i * 2 + 1] = waterPos.getZ(i);
-      }
-
-      const waterMat = new THREE.MeshStandardMaterial({
-        color: 0x046880,
-        emissive: 0x033c4f,
-        emissiveIntensity: 0.62,
-        roughness: 0.18,
-        metalness: 0.22,
-        envMapIntensity: 0.45
-      });
-      const ocean = new THREE.Mesh(waterGeo, waterMat);
-      ocean.position.y = -1.25;
-      root.add(ocean);
-
-      // Sculpted crystal water droplet (LatheGeometry teardrop profile)
-      const heroGroup = new THREE.Group();
-      heroGroup.position.set(1.45, 0.45, 0);
-      root.add(heroGroup);
-
-      const dropPts: THREE.Vector2[] = [];
-      for (let i = 0; i <= 18; i++) {
-        const t = i / 18;
-        const y = (t - 0.38) * 2.1;
-        const r = Math.sin(t * Math.PI) * (1 - t * 0.58) * 0.92;
-        dropPts.push(new THREE.Vector2(Math.max(r, 0.004), y));
-      }
-      const dropGeo = new THREE.LatheGeometry(dropPts, 32);
-      const dropMat = new THREE.ShaderMaterial({
-        uniforms: {
-          uLightDir: { value: new THREE.Vector3(0.55, 0.72, 0.45).normalize() }
-        },
-        vertexShader: `
-          varying vec3 vNormalView;
-          varying vec3 vViewPos;
-          void main() {
-            vec4 mv = modelViewMatrix * vec4(position, 1.0);
-            vViewPos = -mv.xyz;
-            vNormalView = normalize(normalMatrix * normal);
-            gl_Position = projectionMatrix * mv;
-          }
-        `,
-        fragmentShader: `
-          uniform vec3 uLightDir;
-          varying vec3 vNormalView;
-          varying vec3 vViewPos;
-          void main() {
-            vec3 N = normalize(vNormalView);
-            vec3 V = normalize(vViewPos);
-            float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.2);
-            vec3 H = normalize(uLightDir + V);
-            float spec = pow(clamp(dot(N, H), 0.0, 1.0), 48.0);
-            vec3 base = vec3(0.02, 0.42, 0.58);
-            vec3 rim = vec3(0.42, 0.96, 1.0);
-            vec3 col = mix(base, rim, fresnel) + vec3(1.0) * spec * 1.1;
-            float alpha = clamp(0.28 + fresnel * 0.7 + spec * 0.9, 0.0, 0.96);
-            gl_FragColor = vec4(col, alpha);
-          }
-        `,
-        transparent: true,
-        depthWrite: false
-      });
-      const droplet = new THREE.Mesh(dropGeo, dropMat);
-      heroGroup.add(droplet);
-
-      const rings: THREE.Mesh[] = [];
-      for (let i = 0; i < 3; i++) {
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(1.15 + i * 0.48, 1.2 + i * 0.48, 48),
-          new THREE.MeshBasicMaterial({
-            color: 0x5eead4,
-            transparent: true,
-            opacity: 0.5,
-            side: THREE.DoubleSide
-          })
-        );
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.set(1.45, -0.78 + i * 0.05, 0);
-        root.add(ring);
-        rings.push(ring);
-      }
-
-      const bubbles = createRisingBubbles(isSoftwareGl ? 28 : 48, 12, 7.5, 6, 0x67e8f9, isSoftwareGl, 31);
-      root.add(bubbles.mesh);
-
-      const mist = createParticleField(90, 14, 7, 8, 0xa5f3fc, 0.1, 37);
-      root.add(mist.points);
-
-      onUpdate = (elapsed, _dt, px, py) => {
         for (let i = 0; i < waterPos.count; i++) {
           const x = baseWaterXZ[i * 2];
           const z = baseWaterXZ[i * 2 + 1];
-          const y =
-            Math.sin(x * 0.65 + elapsed * 1.45) * 0.28 +
-            Math.cos(z * 0.72 - elapsed * 1.15) * 0.22 +
-            Math.sin((x + z) * 0.42 + elapsed * 1.9) * 0.12;
-          waterPos.setY(i, y);
+          waterPos.setY(
+            i,
+            Math.sin(x * 0.6 + elapsed * 1.25) * 0.22 +
+              Math.cos(z * 0.68 - elapsed * 1.05) * 0.18
+          );
         }
         waterPos.needsUpdate = true;
         waterGeo.computeVertexNormals();
-
-        heroGroup.position.y = 0.48 + Math.sin(elapsed * 1.35) * 0.2;
-        heroGroup.rotation.y = elapsed * 0.25 + px * 0.35;
-        heroGroup.rotation.x = py * 0.1;
-        const s = 1 + Math.sin(elapsed * 1.8) * 0.03;
-        droplet.scale.set(s, 1 / s, s);
-
-        rings.forEach((r, idx) => {
-          const phase = (elapsed * 0.42 + idx * 0.33) % 1;
-          r.scale.setScalar(0.75 + phase * 1.8);
-          (r.material as THREE.MeshBasicMaterial).opacity = (1 - phase) * 0.55;
-        });
         bubbles.update(elapsed);
-        mist.update(elapsed);
+        dust.update(elapsed);
       };
       break;
     }

@@ -45,7 +45,7 @@ test('alias tabs resolve to canonical segments and matching categories', () => {
   assert.equal(getModuleForTab('sources').sceneId, 'data-hub');
   assert.equal(getModuleForTab('segment05').sceneId, 'water');
   assert.equal(getModuleForTab('segment10').sceneId, 'forest');
-  assert.equal(getModuleForTab('overview').sceneId, 'ocean-studio');
+  assert.equal(getModuleForTab('overview').sceneId, 'earth-home');
 
   assert.equal(getCategoryForTab('segment05')?.id, 'planet');
   assert.equal(getCategoryForTab('segment10')?.id, 'planet');

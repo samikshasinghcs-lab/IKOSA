@@ -1,10 +1,8 @@
 /**
- * IKOSA — World Studio Overview
+ * IKOSA — Planetary Overview
  *
- * Full-viewport "World's Creative Studio"-inspired 3D ocean hero with rising
- * glass bubbles and swirling teal plume, paired with a compact 5-category
- * tabbed explorer so every one of the 20 modules is 1 click away with zero
- * endless scrolling.
+ * Full-viewport live animated 3D Earth homepage paired with a compact
+ * 5-category explorer floating gently over the glowing planet and starfield.
  */
 
 import React, { useState } from 'react';
@@ -53,7 +51,7 @@ interface OverviewViewProps {
 }
 
 const SCENE_ICONS: Record<ElementSceneId, React.FC<{ className?: string }>> = {
-  'ocean-studio': Globe2,
+  'earth-home': Globe2,
   water: Droplet,
   forest: Trees,
   climate: CloudSun,
@@ -85,7 +83,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onNavigateTab,
   onOpenTestIngestion
 }) => {
-  const [heroHoveredScene, setHeroHoveredScene] = useState<ElementSceneId>('ocean-studio');
+  const [heroHoveredScene, setHeroHoveredScene] = useState<ElementSceneId>('earth-home');
   const currentCat =
     CATEGORIES.find((c) => c.id === activeExplorerCategory) ?? CATEGORIES[0];
 
@@ -100,55 +98,55 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   };
 
   return (
-    <div className="w-full">
-      {/* FULL-VIEWPORT HERO: Inspired by "World's Creative Studio" */}
-      <section
-        aria-label="World Studio Hero"
-        className="relative w-full h-[calc(100vh-4rem)] min-h-[520px] max-h-[820px] overflow-hidden"
-        style={{ background: OVERVIEW_SCENE.bgGradient }}
-      >
-        {/* Live 3D Animated Ocean Plume & Rising Bubbles */}
-        <div className="absolute inset-0">
-          <ElementScene3D
-            sceneId={heroHoveredScene}
-            fallbackGradient={OVERVIEW_SCENE.bgGradient}
-            speedMultiplier={1}
-          />
-        </div>
-
-        {/* Directional readability scrim (solid rgba gradient, zero backdrop-blur over WebGL) */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'linear-gradient(95deg, rgba(1,28,39,0.78) 0%, rgba(1,36,48,0.44) 44%, rgba(1,36,48,0.08) 78%, rgba(1,28,39,0.34) 100%)'
-          }}
+    <div className="relative w-full">
+      {/* FULL-UI 3D BACKGROUND: Animated Earth filling 100% of the viewport */}
+      <div className="fixed inset-0 z-0" style={{ background: OVERVIEW_SCENE.bgGradient }}>
+        <ElementScene3D
+          sceneId={heroHoveredScene}
+          fallbackGradient={OVERVIEW_SCENE.bgGradient}
+          speedMultiplier={1}
         />
+      </div>
 
+      {/* Subtle directional readability scrim (solid rgba gradient, zero backdrop-blur over WebGL) */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(95deg, rgba(1,11,24,0.78) 0%, rgba(1,18,34,0.38) 44%, rgba(1,16,30,0.06) 76%, rgba(1,11,24,0.32) 100%)'
+        }}
+      />
+
+      {/* FULL-VIEWPORT HERO */}
+      <section
+        aria-label="IKOSA Hero"
+        className="relative z-10 w-full min-h-[calc(100vh-4rem)] flex flex-col justify-center overflow-hidden pointer-events-none"
+      >
         {/* Left-Aligned Hero Typography */}
-        <div className="relative z-10 max-w-7xl mx-auto h-full px-5 sm:px-8 flex flex-col justify-center pointer-events-none">
+        <div className="w-full max-w-7xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
           <div className="max-w-xl space-y-5 pointer-events-auto">
-            <p className="text-sm sm:text-base font-medium text-teal-100/90 tracking-wide">
-              Welcome to our
+            <p className="text-sm sm:text-base font-medium text-sky-200/90 tracking-wide">
+              Planetary Intelligence
             </p>
             <h1
-              className="text-4xl sm:text-6xl font-bold text-white leading-[1.06] tracking-tight"
+              className="text-5xl sm:text-7xl font-bold text-white leading-[1.02] tracking-tight"
               style={{ textWrap: 'balance' }}
             >
-              World&apos;s Living Studio
+              IKOSA
             </h1>
-            <p className="text-sm sm:text-base text-teal-50/85 leading-relaxed max-w-md">
-              Explore water, forests, clean energy, climate, and global data —
-              each with its own live 3D world, neatly sorted into 5 categories.
+            <p className="text-sm sm:text-base text-slate-200/90 leading-relaxed max-w-md">
+              Explore Earth&apos;s living systems — water, forests, clean energy,
+              climate, and global data — each filling the screen with its own
+              live 3D world, neatly sorted into 5 categories.
             </p>
 
-            {/* Primary Outlined Pill Button (matches reference screenshot "Take a tour") */}
+            {/* Primary Outlined Pill Button */}
             <div className="pt-2 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={scrollToCategories}
-                className="inline-flex items-center gap-2.5 px-7 py-3 text-sm font-semibold text-white border border-white/80 hover:border-teal-300 hover:bg-teal-400/15 rounded-full transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2.5 px-7 py-3 text-sm font-semibold text-white border border-white/80 hover:border-sky-300 hover:bg-sky-400/15 rounded-full transition-colors cursor-pointer"
               >
                 <span>Take a tour</span>
                 <ArrowRight className="w-4 h-4" />
@@ -164,12 +162,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </button>
             </div>
 
-            {/* Quiet preview switcher — hover/click previews element 3D right in hero */}
-            <div className="pt-6 flex flex-wrap items-center gap-2">
-              <span className="text-xs text-teal-100/70 mr-1">Preview 3D:</span>
+            {/* Quiet preview switcher — previews element 3D right across the full viewport */}
+            <div className="pt-5 flex flex-wrap items-center gap-2">
+              <span className="text-xs text-slate-200/75 mr-1">Preview 3D:</span>
               {(
                 [
-                  { id: 'ocean-studio', label: 'Ocean' },
+                  { id: 'earth-home', label: 'Earth' },
                   { id: 'water', label: 'Water' },
                   { id: 'forest', label: 'Forest' },
                   { id: 'energy', label: 'Energy' },
@@ -184,8 +182,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     onClick={() => setHeroHoveredScene(item.id)}
                     className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-colors cursor-pointer ${
                       active
-                        ? 'bg-teal-300/25 border-teal-200 text-white'
-                        : 'bg-[#01222e]/60 border-white/25 text-teal-100/85 hover:border-white/60'
+                        ? 'bg-sky-400/28 border-sky-200 text-white'
+                        : 'bg-[#011324]/65 border-white/25 text-slate-100/85 hover:border-white/60'
                     }`}
                   >
                     {item.label}
@@ -196,8 +194,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </div>
         </div>
 
-        {/* Right-edge quick category rail (subtle nod to reference vertical icons) */}
-        <div className="hidden lg:flex flex-col items-center gap-3 absolute right-6 top-1/2 -translate-y-1/2 z-10">
+        {/* Right-edge quick category rail */}
+        <div className="hidden lg:flex flex-col items-center gap-3 absolute right-6 top-1/2 -translate-y-1/2 z-10 pointer-events-auto">
           {CATEGORIES.map((cat) => {
             const Icon = SCENE_ICONS[cat.modules[0].sceneId];
             return (
@@ -210,7 +208,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   onChangeExplorerCategory(cat.id);
                   scrollToCategories();
                 }}
-                className="w-9 h-9 rounded-full border border-white/30 bg-[#01222e]/65 hover:border-teal-300 hover:bg-teal-400/20 text-teal-100 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-full border border-white/30 bg-[#011324]/70 hover:border-sky-300 hover:bg-sky-400/20 text-sky-100 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <Icon className="w-4 h-4" />
               </button>
@@ -220,8 +218,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
         {/* Bottom quiet summary line */}
         <div className="absolute bottom-5 inset-x-0 z-10 pointer-events-none">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between text-xs text-teal-100/75">
-            <span>Drag anywhere on the 3D scene to orbit</span>
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between text-xs text-slate-200/75">
+            <span>Drag anywhere on the 3D Earth to orbit</span>
             <span className="hidden sm:inline font-mono tabular-nums">
               {sources.length} sources · {datasets.length} datasets · {totalObsCount.toLocaleString()} observations
             </span>
@@ -229,13 +227,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
       </section>
 
-      {/* COMPACT SINGLE-SCREEN CATEGORY EXPLORER (No 10-mile vertical scroll!) */}
+      {/* COMPACT SINGLE-SCREEN CATEGORY EXPLORER floating over the full-screen 3D Earth */}
       <section
         id="category-explorer"
         aria-label="Browse by Category"
-        className="max-w-7xl mx-auto px-5 sm:px-8 py-10 space-y-6"
+        className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-12"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-teal-200/12 pb-5">
+        <div className="rounded-3xl border border-sky-200/18 bg-[#021222]/80 p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-sky-200/14 pb-5">
           <div className="space-y-1">
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
               Browse by Category
@@ -349,11 +348,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigateTab('datasets')}
-            className="text-teal-300 hover:text-teal-200 font-medium inline-flex items-center gap-1 cursor-pointer"
+            className="text-sky-300 hover:text-sky-200 font-medium inline-flex items-center gap-1 cursor-pointer"
           >
             <span>Browse Dataset Catalogue</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
+        </div>
         </div>
       </section>
     </div>

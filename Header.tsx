@@ -37,7 +37,7 @@ export const Header: React.FC<HeaderProps> = ({
   const activeCategory = getCategoryForTab(activeTab)?.id ?? null;
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 h-16 bg-[#01222e]/92 border-b border-teal-200/12">
+    <header className="fixed top-0 inset-x-0 z-40 h-16 bg-[#011622]/78 border-b border-teal-200/12">
       <div className="max-w-7xl mx-auto h-full px-5 sm:px-8 flex items-center justify-between gap-8">
         {/* Zone 1: Single-line brand wordmark */}
         <button
@@ -118,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'text-slate-200 hover:bg-white/5'
             }`}
           >
-            Home Studio
+            IKOSA Home
           </button>
           {CATEGORIES.map((cat) => (
             <button

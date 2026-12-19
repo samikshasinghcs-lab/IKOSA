@@ -156,6 +156,20 @@ export const ElementScene3D: React.FC<ElementScene3DProps> = ({
     };
     container.addEventListener('pointermove', onPointerMove);
 
+    const getResponsiveTargets = (inst: SceneInstance, w: number, h: number) => {
+      const aspect = w / Math.max(h, 1);
+      const pos = inst.cameraPosition.clone();
+      const tgt = inst.cameraTarget.clone();
+      if (aspect < 0.9) {
+        // Portrait mobile: pull back so the hero Earth/plume/object stays fully framed and centered
+        const pull = Math.min(1.85, Math.max(1.22, 0.95 / Math.max(aspect, 0.45)));
+        pos.z *= pull;
+        pos.x = 1.05;
+        tgt.x = 1.05;
+      }
+      return { pos, tgt };
+    };
+
     let activeInstance: SceneInstance | null = null;
     const swapScene = (nextId: ElementSceneId) => {
       if (activeInstance) {
@@ -165,8 +179,13 @@ export const ElementScene3D: React.FC<ElementScene3DProps> = ({
       activeInstance = buildElementScene(nextId, scene, isSoftwareGl);
       scene.background = new THREE.Color(activeInstance.backgroundHex);
       scene.fog = new THREE.FogExp2(activeInstance.fogHex, activeInstance.fogDensity);
-      targetCamPos.copy(activeInstance.cameraPosition);
-      targetLookAt.copy(activeInstance.cameraTarget);
+      const { pos, tgt } = getResponsiveTargets(
+        activeInstance,
+        Math.max(container.clientWidth, 320),
+        Math.max(container.clientHeight, 240)
+      );
+      targetCamPos.copy(pos);
+      targetLookAt.copy(tgt);
       if (isSoftwareGl) {
         camera.position.copy(targetCamPos);
         controls.target.copy(targetLookAt);
@@ -197,6 +216,14 @@ export const ElementScene3D: React.FC<ElementScene3DProps> = ({
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
+        if (activeInstance && !userDragging) {
+          const { pos, tgt } = getResponsiveTargets(activeInstance, w, h);
+          targetCamPos.copy(pos);
+          targetLookAt.copy(tgt);
+          camera.position.copy(pos);
+          controls.target.copy(tgt);
+          controls.update();
+        }
       }
     });
     resizeObserver.observe(container);

@@ -53,15 +53,23 @@
   }
 }
 
-/* Harmonize legacy segment cards gently with the deep ocean-teal studio canvas */
+/* Harmonize legacy segment cards as translucent layers so the full-screen 3D pillar fills the entire UI */
+#module-data-panel {
+  position: relative;
+  z-index: 10;
+}
+
 #module-data-panel .bg-slate-900\/60,
 #module-data-panel .bg-slate-900\/50,
-#module-data-panel .bg-slate-900\/40 {
-  background-color: rgba(3, 38, 52, 0.72);
+#module-data-panel .bg-slate-900\/40,
+#module-data-panel .bg-slate-950\/60,
+#module-data-panel .bg-slate-950\/50,
+#module-data-panel .bg-slate-900 {
+  background-color: rgba(2, 22, 34, 0.74);
 }
 
 #module-data-panel .border-slate-800 {
-  border-color: rgba(153, 246, 228, 0.14);
+  border-color: rgba(153, 246, 228, 0.18);
 }
 
 /* Custom scrollbars for data tables and logs */

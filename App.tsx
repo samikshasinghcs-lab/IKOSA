@@ -2,9 +2,8 @@
  * IKOSA — Global Data Intelligence Platform
  * Main Application Entry Point
  *
- * Combines the "World's Creative Studio"-inspired live 3D animated UI across
- * every single element with a clean 5-category navigation structure so users
- * can reach any module in one click without endless scrolling.
+ * Full-viewport animated 3D Earth homepage with full-screen pillar-specific
+ * 3D worlds across all 20 modules organized into 5 clear categories.
  */
 
 import React, { useState } from 'react';
@@ -148,7 +147,7 @@ export default function App() {
   const currentCategory = getCategoryForTab(activeTab);
 
   return (
-    <div className="min-h-screen bg-[#01202c] text-slate-100 flex flex-col pt-16">
+    <div className="min-h-screen bg-[#010914] text-slate-100 flex flex-col pt-16">
       {/* Minimal 3-Zone Top Navigation Bar */}
       <Header
         activeTab={activeTab}
@@ -320,7 +319,7 @@ export default function App() {
 
       {/* Quiet Compact Footer */}
       {!isStageExpanded && (
-        <footer className="mt-auto border-t border-teal-200/12 bg-[#011a24] py-5 text-xs text-slate-400">
+        <footer className="relative z-10 mt-auto border-t border-teal-200/12 bg-[#011622]/80 py-5 text-xs text-slate-400">
           <div className="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="font-semibold text-white">IKOSA</span>

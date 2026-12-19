@@ -36,7 +36,7 @@ export type NavigationTab =
 export type CategoryId = 'planet' | 'systems' | 'society' | 'analytics' | 'data';
 
 export type ElementSceneId =
-  | 'ocean-studio'
+  | 'earth-home'
   | 'water'
   | 'forest'
   | 'climate'
@@ -82,14 +82,14 @@ export interface CategoryGroup {
 
 export const OVERVIEW_SCENE: ModuleItem = {
   id: 'overview',
-  shortLabel: 'Studio',
-  title: 'World Studio',
-  summary: 'Explore water, forests, energy, climate, and global data in interactive 3D.',
-  sceneId: 'ocean-studio',
+  shortLabel: 'Home',
+  title: 'IKOSA',
+  summary: 'Planetary intelligence across water, forests, clean energy, climate, and human systems — each in live interactive 3D.',
+  sceneId: 'earth-home',
   category: 'planet',
-  accentHex: '#2dd4bf',
-  bgGradient: 'linear-gradient(155deg, #036972 0%, #024958 45%, #011f2c 100%)',
-  defaultHighlights: ['5 clear categories', '20 live 3D worlds', 'Zero endless scrolling']
+  accentHex: '#38bdf8',
+  bgGradient: 'radial-gradient(circle at 65% 42%, #07385c 0%, #031528 52%, #010914 100%)',
+  defaultHighlights: ['Animated Earth', '5 clear categories', '20 live 3D worlds']
 };
 
 export const CATEGORIES: CategoryGroup[] = [
@@ -104,12 +104,12 @@ export const CATEGORIES: CategoryGroup[] = [
       {
         id: 'segment05',
         shortLabel: 'Water',
-        title: 'Water Systems',
-        summary: 'Rivers, aquifers, drinking water safety, and basin health in animated 3D waves.',
+        title: 'Water Intelligence',
+        summary: 'Swirling teal ocean plume, rising glass bubbles, river basins, aquifers, and drinking water safety.',
         sceneId: 'water',
         category: 'planet',
-        accentHex: '#22d3ee',
-        bgGradient: 'linear-gradient(160deg, #07697a 0%, #033f54 50%, #011b2a 100%)',
+        accentHex: '#2dd4bf',
+        bgGradient: 'linear-gradient(155deg, #036972 0%, #024958 45%, #011f2c 100%)',
         defaultHighlights: ['River basins', 'Aquifer reserves', 'Water quality']
       },
       {

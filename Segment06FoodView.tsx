@@ -15,7 +15,7 @@ import {
   BENCHMARK_FISHERIES,
   BENCHMARK_ALTERNATIVE_PROTEINS,
   BENCHMARK_BATCH2_SYNERGIES
-} from '../data/batch2Data';
+} from './batch2Data';
 import {
   Wheat,
   Activity,

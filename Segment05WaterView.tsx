@@ -16,7 +16,7 @@ import {
   BENCHMARK_WATER_INFRASTRUCTURE,
   BENCHMARK_WATER_RISKS,
   BENCHMARK_WATER_CROSS_PILLAR_LINKAGES
-} from '../data/batch1Data';
+} from './batch1Data';
 import {
   WaterAvailabilityRecord,
   DrinkingWaterAccessRecord,

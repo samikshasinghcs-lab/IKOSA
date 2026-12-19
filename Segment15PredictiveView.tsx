@@ -26,11 +26,11 @@ import {
   Layers,
   Database
 } from 'lucide-react';
-import { globalPredictiveEngine } from '../services/predictiveEngine';
+import { globalPredictiveEngine } from './predictiveEngine';
 import {
   BENCHMARK_PREDICTIVE_MODELS,
   BENCHMARK_HISTORICAL_TIME_SERIES
-} from '../data/batch3Data';
+} from './batch3Data';
 import { ForecastResult } from '../types/batch3';
 
 type DatasetOption = 'drought_spei_series' | 'ewaste_quarterly_series' | 'insufficient_sample_series';

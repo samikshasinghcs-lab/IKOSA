@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { DataSource, IkosaPillar, SourceCategory, IntegrationStatus } from '../types/intelligence';
+import { DataSource, IkosaPillar, SourceCategory, IntegrationStatus } from './intelligence';
 import { Search, Plus, Filter, ExternalLink, Globe, CheckCircle2, Clock, AlertTriangle, ShieldCheck } from 'lucide-react';
 
 interface SourceRegistryViewProps {

@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { runAutomatedTestSuite, TestSuiteReport } from '../services/testSuite';
+import { runAutomatedTestSuite, TestSuiteReport } from './testSuite';
 import { Terminal, CheckCircle2, XCircle, Play, RefreshCw, Clock, Layers } from 'lucide-react';
 
 interface TestSuiteModalProps {

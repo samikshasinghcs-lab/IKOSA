@@ -13,7 +13,7 @@ import {
   BENCHMARK_SECTORAL_EMISSIONS,
   BENCHMARK_ADAPTATION_PROJECTS,
   BENCHMARK_BATCH2_SYNERGIES
-} from '../data/batch2Data';
+} from './batch2Data';
 import {
   CloudSun,
   Activity,

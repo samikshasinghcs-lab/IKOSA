@@ -22,7 +22,7 @@ import {
 import {
   BENCHMARK_GRAPH_NODES,
   BENCHMARK_GRAPH_EDGES
-} from '../data/batch3Data';
+} from './batch3Data';
 
 export class KnowledgeGraphEngine {
   private nodes: Map<string, KnowledgeGraphNode> = new Map();

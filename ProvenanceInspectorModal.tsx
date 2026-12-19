@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { StandardisedObservation } from '../types/intelligence';
+import { StandardisedObservation } from './intelligence';
 import { ShieldCheck, Hash, ArrowDown, ExternalLink, Copy, Check } from 'lucide-react';
 
 interface ProvenanceInspectorModalProps {

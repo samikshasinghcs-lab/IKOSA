@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { DataSource, Dataset, IngestionJob, IkosaPillar } from '../types/intelligence';
+import { DataSource, Dataset, IngestionJob, IkosaPillar } from './intelligence';
 import {
   Droplet,
   Wheat,

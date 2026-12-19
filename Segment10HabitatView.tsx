@@ -14,7 +14,7 @@ import {
   BENCHMARK_WILDLIFE_CORRIDORS,
   BENCHMARK_ECOLOGICAL_RESTORATION,
   BENCHMARK_BATCH2_SYNERGIES
-} from '../data/batch2Data';
+} from './batch2Data';
 import {
   Trees,
   Building2,

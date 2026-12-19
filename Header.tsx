@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import { UserRole } from '../types/intelligence';
+import { UserRole } from './intelligence';
 import { CheckCircle2, ShieldCheck, Terminal, Globe2 } from 'lucide-react';
 
 export type NavigationTab =

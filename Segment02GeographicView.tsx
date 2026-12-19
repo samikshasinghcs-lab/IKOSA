@@ -11,7 +11,7 @@ import {
   BENCHMARK_GEOGRAPHIC_ENTITIES,
   BENCHMARK_SITE_LOCATIONS,
   BENCHMARK_BIOPHYSICAL_REGIONS
-} from '../data/batch1Data';
+} from './batch1Data';
 import { GeographicEntity, SiteLocation, BiophysicalRegion } from '../types/batch1';
 import {
   Globe,

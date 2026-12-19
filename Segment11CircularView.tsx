@@ -36,7 +36,7 @@ import {
   BENCHMARK_CIRCULAR_INNOVATIONS,
   BENCHMARK_POLLUTION_ECOSYSTEM,
   BENCHMARK_BATCH3_CROSS_PILLAR_SYNERGIES
-} from '../data/batch3Data';
+} from './batch3Data';
 
 type SubTab =
   | 'materials'

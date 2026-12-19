@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import { DataSource, IkosaPillar, SourceCategory, ReliabilityGrade } from '../types/intelligence';
+import { DataSource, IkosaPillar, SourceCategory, ReliabilityGrade } from './intelligence';
 import { Plus, X } from 'lucide-react';
 
 interface NewSourceModalProps {

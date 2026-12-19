@@ -5,8 +5,8 @@
  */
 
 import React from 'react';
-import { QualityMetricSummary, Dataset, IkosaPillar } from '../types/intelligence';
-import { computeQualitySummary } from '../services/validationEngine';
+import { QualityMetricSummary, Dataset, IkosaPillar } from './intelligence';
+import { computeQualitySummary } from './validationEngine';
 import { ShieldCheck, AlertTriangle, CheckCircle, Scale, Database, HelpCircle } from 'lucide-react';
 
 interface QualityCenterViewProps {

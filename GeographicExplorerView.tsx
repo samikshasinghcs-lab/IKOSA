@@ -6,8 +6,8 @@
  */
 
 import React, { useState } from 'react';
-import { GLOBAL_COUNTRY_REGISTRY } from '../services/standardisationEngine';
-import { Dataset, StandardisedObservation } from '../types/intelligence';
+import { GLOBAL_COUNTRY_REGISTRY } from './standardisationEngine';
+import { Dataset, StandardisedObservation } from './intelligence';
 import { Globe, MapPin, Layers, Trees, Droplet, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface GeographicExplorerViewProps {

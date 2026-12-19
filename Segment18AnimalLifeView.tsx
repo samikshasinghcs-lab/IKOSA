@@ -29,7 +29,7 @@ import {
 import {
   BENCHMARK_ANIMAL_POPULATIONS,
   BENCHMARK_ANIMAL_WELFARE_ASSESSMENTS
-} from '../data/batch4Data';
+} from './batch4Data';
 import { AnimalLifeCategory, AnimalPopulationRecord } from '../types/batch4';
 
 export const Segment18AnimalLifeView: React.FC = () => {
